@@ -42,7 +42,11 @@ function realBackend(){
   async googleOn(){try{const r=await fetch(C.url+'/auth/v1/settings',{headers:{apikey:C.key}});return !!(await r.json()).external?.google}catch(e){return false}},
   async google(){
    const o={provider:'google',options:{redirectTo:here}},s=await session();
-   if(s?.user?.is_anonymous&&!(await sb.auth.linkIdentity(o)).error)return;
+   // Linking keeps a guest's game, but needs an answer from the server first. If none comes quickly, go straight to Google.
+   if(s?.user?.is_anonymous){
+    const r=await Promise.race([sb.auth.linkIdentity({...o,options:{...o.options,skipBrowserRedirect:true}}),new Promise(done=>setTimeout(done,4000))]);
+    if(r?.data?.url){location.assign(r.data.url);return}
+   }
    const r=await sb.auth.signInWithOAuth(o);if(r.error)throw r.error;
   },
   // That Google account already has a Thaw account: sign in to it instead of linking.
@@ -360,7 +364,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)friendsLoa
  try{B=window.THAW_BACKEND||realBackend()}catch(e){console.error(e);$('say').textContent='Thaw isn’t connected yet';return}
  B.resume?.();
  B.onRecovery?.(choosePassword);
- $('gbtn').onclick=async()=>{try{await B.google()}catch(e){console.error(e);$('emsg').textContent='Google sign-in didn’t start. Try again.'}};
+ $('gbtn').onclick=async()=>{$('emsg').textContent='Opening Google…';try{await B.google()}catch(e){console.error(e);$('emsg').textContent='Google sign-in didn’t start. Try again.'}};
  const load=async()=>{const n=await send({action:'state',mode});if(n==='offline'&&!G)$('say').textContent=NOTES.offline};
  await load();friendsLoad();
  {const m=/^#duel=([A-Za-z0-9]{6})$/.exec(location.hash);
