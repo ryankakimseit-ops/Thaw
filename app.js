@@ -33,6 +33,15 @@ function realBackend(){
    }else if(!ok(await sb.auth.signUp({email,password})).session)throw new Error('no session');
   },
   async signIn(email,password){const r=await sb.auth.signInWithPassword({email,password});if(r.error)throw r.error},
+  // Google sign-in is a full page visit, so no password passes through this page. A guest keeps today's game.
+  async googleOn(){try{const r=await fetch(C.url+'/auth/v1/settings',{headers:{apikey:C.key}});return !!(await r.json()).external?.google}catch(e){return false}},
+  async google(){
+   const o={provider:'google',options:{redirectTo:here}},s=await session();
+   if(s?.user?.is_anonymous&&!(await sb.auth.linkIdentity(o)).error)return;
+   const r=await sb.auth.signInWithOAuth(o);if(r.error)throw r.error;
+  },
+  // That Google account already has a Thaw account: sign in to it instead of linking.
+  resume(){if(!location.hash.includes('error_code=identity_already_exists'))return;history.replaceState(null,'',here);sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:here}})},
   signOut:()=>sb.auth.signOut(),
   onChange:f=>sb.auth.onAuthStateChange(e=>{if(e==='SIGNED_IN'||e==='SIGNED_OUT'||e==='USER_UPDATED')setTimeout(f)}),
  };
@@ -171,7 +180,7 @@ async function go(action,msg){$(msg).textContent='One moment…';try{const d=awa
 function account(){
  const e=ME?.email;$('accT').textContent=e?'Your account':'Sign in';
  $('accP').textContent=e?`Signed in as ${e}. ${ME.unlimited?'You have unlimited words.':'You get one free word a day.'}`:'You can play without an account. Sign in to join the leaderboard, keep your streak on every device, or get unlimited words.';
- $('ef').hidden=!!e;$('out').hidden=!e;$('manage').hidden=!e||!ME.subscribed;$('emsg').textContent='';$('password').value='';$('account').showModal();
+ $('ef').hidden=!!e;$('gbtn').hidden=true;if(!e)B.googleOn?.().then(on=>$('gbtn').hidden=!on);$('out').hidden=!e;$('manage').hidden=!e||!ME.subscribed;$('emsg').textContent='';$('password').value='';$('account').showModal();
 }
 async function board(){
  const want=tab;$('tabDay').setAttribute('aria-pressed',tab==='day');$('tabAll').setAttribute('aria-pressed',tab==='all');
@@ -329,6 +338,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)friendsLoa
 
 (async()=>{
  try{B=window.THAW_BACKEND||realBackend()}catch(e){console.error(e);$('say').textContent='Thaw isn’t connected yet';return}
+ B.resume?.();
+ $('gbtn').onclick=async()=>{try{await B.google()}catch(e){console.error(e);$('emsg').textContent='Google sign-in didn’t start. Try again.'}};
  const load=async()=>{const n=await send({action:'state',mode});if(n==='offline'&&!G)$('say').textContent=NOTES.offline};
  await load();friendsLoad();
  {const m=/^#duel=([A-Za-z0-9]{6})$/.exec(location.hash);
