@@ -9,7 +9,7 @@ const NOTES={invalid:'Try a yes/no question about what it is, or guess a word. N
 
 // Talks to the server. Tests replace it by setting window.THAW_BACKEND first.
 function realBackend(){
- const C=window.THAW_CONFIG,sb=supabase.createClient(C.url,C.key),here=location.origin+location.pathname;
+ const C=window.THAW_CONFIG,sb=supabase.createClient(C.url,C.key,{global:{fetch:(u,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}}}),here=location.origin+location.pathname;
  const session=async()=>(await sb.auth.getSession()).data.session;
  return{
   async call(body,needUser){
@@ -200,9 +200,10 @@ $('out').onclick=async()=>{await B.signOut();$('account').close()};
 $('ef').onsubmit=async e=>{e.preventDefault();const make=e.submitter?.id==='create',email=$('email').value.trim(),pw=$('password').value;
  if(make&&pw.length<8){$('emsg').textContent='Use at least 8 characters for the password.';return}
  $('send').disabled=$('create').disabled=true;$('emsg').textContent=make?'Creating your account…':'Signing in…';
- try{await(make?B.signUp(email,pw):B.signIn(email,pw));$('password').value='';$('account').close()}
- catch(x){console.error(x);const c=x?.code;$('emsg').textContent=x?.status===429?'Too many tries. Wait a few minutes and try again.':c==='email_exists'||c==='user_already_exists'?'That email already has an account. Press Sign in.':c==='invalid_credentials'?'Wrong email or password. New here? Press Create account.':c==='weak_password'?'Pick a longer or less common password.':'That didn’t work. Check the email and try again.'}
- $('send').disabled=$('create').disabled=false};
+ let late;const limit=new Promise((_,no)=>late=setTimeout(()=>no({code:'stuck'}),15000)); // never leave the form waiting
+ try{await Promise.race([make?B.signUp(email,pw):B.signIn(email,pw),limit]);$('password').value='';$('account').close()}
+ catch(x){console.error(x);const c=x?.code;$('emsg').textContent=c==='stuck'||x?.name==='AuthRetryableFetchError'?'The sign-in server didn’t answer. Reload the page, then press Sign in.':x?.status===429?'Too many tries. Wait a few minutes and try again.':c==='email_exists'||c==='user_already_exists'?'That email already has an account. Press Sign in.':c==='invalid_credentials'?'Wrong email or password. New here? Press Create account.':c==='weak_password'?'Pick a longer or less common password.':'That didn’t work. Check the email and try again.'}
+ clearTimeout(late);$('send').disabled=$('create').disabled=false};
 $('nf').onsubmit=async e=>{e.preventDefault();const name=$('nick').value.trim();if(!name){$('nmsg').textContent='Type a nickname first.';return}
  $('post').disabled=true;try{const d=await B.call({action:'name',name},true);if(d.me)ME=d.me;$('nmsg').textContent=d.note?NOTES[d.note]||NOTES.failed:'Saved. Your daily scores show under this name.';board()}catch{$('nmsg').textContent=NOTES.offline}$('post').disabled=false};
 $('tabDay').onclick=()=>{tab='day';board()};$('tabAll').onclick=()=>{tab='all';board()};
