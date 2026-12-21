@@ -19,13 +19,15 @@ function realBackend(){
    if(r.status===401&&s&&!needUser){await sb.auth.signOut({scope:'local'});return this.call(body)}
    return r.json();
   },
-  // A guest keeps today's game when they add an email. Someone with an account already gets a normal sign-in link.
-  async signIn(email){
-   const s=await session(),o={emailRedirectTo:here};let r;
-   if(s?.user?.is_anonymous){r=await sb.auth.updateUser({email},o);if(r.error?.code==='email_exists')r=await sb.auth.signInWithOtp({email,options:{...o,shouldCreateUser:false}})}
-   else r=await sb.auth.signInWithOtp({email,options:o});
-   if(r.error)throw r.error;
+  // Email and password, no email sent. A guest who creates an account keeps today's game.
+  async signUp(email,password){
+   const s=await session(),u=s?.user,ok=r=>{if(r.error)throw r.error;return r.data};
+   if(u&&(u.is_anonymous||u.email===email.toLowerCase())){
+    if(u.is_anonymous)ok(await sb.auth.updateUser({email}));
+    ok(await sb.auth.updateUser({password}));ok(await sb.auth.refreshSession());
+   }else if(!ok(await sb.auth.signUp({email,password})).session)throw new Error('no session');
   },
+  async signIn(email,password){const r=await sb.auth.signInWithPassword({email,password});if(r.error)throw r.error},
   signOut:()=>sb.auth.signOut(),
   onChange:f=>sb.auth.onAuthStateChange(e=>{if(e==='SIGNED_IN'||e==='SIGNED_OUT'||e==='USER_UPDATED')setTimeout(f)}),
  };
@@ -163,8 +165,8 @@ function offer(){$('moreP').textContent=pay?ME?.email?'':'You’ll need to sign 
 async function go(action,msg){$(msg).textContent='One moment…';try{const d=await B.call({action},true);if(d.url?.startsWith('https://')){location.href=d.url;return}$(msg).textContent=NOTES[d.note]||NOTES.failed}catch{$(msg).textContent=NOTES.offline}}
 function account(){
  const e=ME?.email;$('accT').textContent=e?'Your account':'Sign in';
- $('accP').textContent=e?`Signed in as ${e}. ${ME.unlimited?'You have unlimited words.':'You get one free word a day.'}`:'You can play without an account. Sign in to join the leaderboard, keep your streak on every device, or get unlimited words. No password needed.';
- $('ef').hidden=!!e;$('out').hidden=!e;$('manage').hidden=!e||!ME.subscribed;$('emsg').textContent='';$('account').showModal();
+ $('accP').textContent=e?`Signed in as ${e}. ${ME.unlimited?'You have unlimited words.':'You get one free word a day.'}`:'You can play without an account. Sign in to join the leaderboard, keep your streak on every device, or get unlimited words.';
+ $('ef').hidden=!!e;$('out').hidden=!e;$('manage').hidden=!e||!ME.subscribed;$('emsg').textContent='';$('password').value='';$('account').showModal();
 }
 async function board(){
  const want=tab;$('tabDay').setAttribute('aria-pressed',tab==='day');$('tabAll').setAttribute('aria-pressed',tab==='all');
@@ -190,8 +192,12 @@ $('joinB').onclick=()=>{$('stats').close();account()};
 $('buy').onclick=()=>{if(ME?.email)go('checkout','moreP');else{$('more').close();account()}};
 $('manage').onclick=()=>go('portal','emsg');
 $('out').onclick=async()=>{await B.signOut();$('account').close()};
-$('ef').onsubmit=async e=>{e.preventDefault();$('send').disabled=true;$('emsg').textContent='Sending…';
- try{await B.signIn($('email').value.trim());$('emsg').textContent='Check your email and open the link on this device.'}catch(x){console.error(x);$('emsg').textContent=x?.status===429?'Too many emails right now. Wait a few minutes and try again.':'That didn’t send. Check the address and try again.'}$('send').disabled=false};
+$('ef').onsubmit=async e=>{e.preventDefault();const make=e.submitter?.id==='create',email=$('email').value.trim(),pw=$('password').value;
+ if(make&&pw.length<8){$('emsg').textContent='Use at least 8 characters for the password.';return}
+ $('send').disabled=$('create').disabled=true;$('emsg').textContent=make?'Creating your account…':'Signing in…';
+ try{await(make?B.signUp(email,pw):B.signIn(email,pw));$('password').value='';$('account').close()}
+ catch(x){console.error(x);const c=x?.code;$('emsg').textContent=x?.status===429?'Too many tries. Wait a few minutes and try again.':c==='email_exists'||c==='user_already_exists'?'That email already has an account. Press Sign in.':c==='invalid_credentials'?'Wrong email or password. New here? Press Create account.':c==='weak_password'?'Pick a longer or less common password.':'That didn’t work. Check the email and try again.'}
+ $('send').disabled=$('create').disabled=false};
 $('nf').onsubmit=async e=>{e.preventDefault();const name=$('nick').value.trim();if(!name){$('nmsg').textContent='Type a nickname first.';return}
  $('post').disabled=true;try{const d=await B.call({action:'name',name},true);if(d.me)ME=d.me;$('nmsg').textContent=d.note?NOTES[d.note]||NOTES.failed:'Saved. Your daily scores show under this name.';board()}catch{$('nmsg').textContent=NOTES.offline}$('post').disabled=false};
 $('tabDay').onclick=()=>{tab='day';board()};$('tabAll').onclick=()=>{tab='all';board()};

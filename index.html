@@ -116,8 +116,8 @@ dt{font-size:13px;order:2}dl div{display:grid}dd{margin:0;font:500 32px/1.1 "Fre
 .rise{animation:ri 2.4s ease-out infinite}@keyframes ri{from{transform:translateY(20px);opacity:0}40%{opacity:.9}to{transform:translateY(-30px);opacity:0}}
 .flame{animation:fl .4s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:fill-box}@keyframes fl{to{transform:scaleY(1.18)}}
 }
-nav,.row2{display:flex;gap:8px;flex-wrap:wrap}nav{margin-left:auto}#day{margin-right:auto;padding-top:8px;font-weight:700}#account,#more{width:460px}#ef{margin:14px 0}#email{background:#eef3f5}
-@media(max-width:480px){nav{gap:6px}#ef{flex-wrap:wrap}#ef button{flex:1}#email{flex:1 1 100%}}
+nav,.row2{display:flex;gap:8px;flex-wrap:wrap}nav{margin-left:auto}#day{margin-right:auto;padding-top:8px;font-weight:700}#account,#more{width:460px}#ef{margin:14px 0}#ef{display:flex;flex-wrap:wrap;gap:8px}#ef[hidden]{display:none}#ef input{flex:1 1 100%}#ef button{flex:1}
+@media(max-width:480px){nav{gap:6px}#ef{flex-wrap:wrap}}
 h1{display:flex;align-items:center;gap:6px}h1 svg{height:44px;width:auto;display:block;overflow:visible}h1 .lo,h1 .lf{fill:none;stroke-linecap:round;stroke-linejoin:round}h1 .lo{stroke:#0d2a3a;stroke-width:30}h1 .lf{stroke:#eaf8ff;stroke-width:17}h1 small{font:700 14px Nunito,system-ui,sans-serif;margin-left:6px}h1::before{content:none}@media(max-width:480px){h1 svg{height:32px}}
 @media(prefers-reduced-motion:no-preference){
 .blink{transform-box:fill-box;transform-origin:center;animation:blk 4.2s infinite}
@@ -281,7 +281,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <p id="moreP" role="status"></p>
 <div class="row2"><button class="main" id="buy">Subscribe</button><button data-x>Not now</button></div></dialog>
 <dialog id="account"><h2 id="accT">Sign in</h2><p id="accP"></p>
-<form id="ef"><input id="email" type="email" required autocomplete="email" aria-label="Email address" placeholder="Your email"><button class="main" id="send">Email me a link</button></form>
+<form id="ef"><input id="email" type="email" required autocomplete="email" aria-label="Email address" placeholder="Your email"><input id="password" type="password" required autocomplete="current-password" aria-label="Password" placeholder="Password"><button class="main" id="send">Sign in</button><button id="create">Create account</button></form>
 <p id="emsg" role="status"></p>
 <div class="row2"><button id="manage">Manage subscription</button><button id="out">Sign out</button><button data-x>Close</button></div></dialog>
 <dialog id="stats"><h2><svg class="ic"><use href="#i-trophy"/></svg> Leaderboard</h2>
