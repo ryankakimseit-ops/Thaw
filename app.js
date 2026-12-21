@@ -15,9 +15,14 @@ function realBackend(){
   async call(body,needUser){
    let s=await session();
    if(!s&&needUser){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;s=r.data.session}
-   const r=await fetch(C.url+'/functions/v1/thaw',{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json',...(s?{Authorization:'Bearer '+s.access_token}:{})},body:JSON.stringify(body)});
+   // A request can stall on a bad connection. Give up after a while; the ones that are safe to repeat get one more go.
+   const safe=['ask','state','board','friends_list','duel_state','duel_status'].includes(body.action);
+   const post=async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),safe?9000:25000);
+    try{const r=await fetch(C.url+'/functions/v1/thaw',{method:'POST',signal:c.signal,headers:{apikey:C.key,'Content-Type':'application/json',...(s?{Authorization:'Bearer '+s.access_token}:{})},body:JSON.stringify(body)});return{status:r.status,data:await r.json()}}finally{clearTimeout(t)}};
+   let r,again=false;try{r=await post()}catch(e){if(!safe)throw e;again=true;r=await post()};
    if(r.status===401&&s&&!needUser){await sb.auth.signOut({scope:'local'});return this.call(body)}
-   return r.json();
+   if(again&&r.data.note==='repeat')r.data.note=null; // the first try did get through
+   return r.data;
   },
   // Email and password, no email sent. A guest who creates an account keeps today's game.
   async signUp(email,password){

@@ -22,7 +22,7 @@ button.main{background:var(--ink);color:var(--bg)}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 main{max-width:1160px;margin:auto;padding:0 max(4vw,16px) 40px;display:grid;gap:20px 40px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){main{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+@media(min-width:900px){main{grid-template-columns:minmax(0,6fr) minmax(0,5fr);max-width:1280px;align-items:center;min-height:calc(100vh - 150px)}#scale{margin-top:16px}#f{margin-top:0}#scene{max-height:62vh}#under #left{flex-basis:100%}#under button{flex:1;white-space:nowrap}}
 #scene{display:block;width:100%;max-height:56vh}
 #say{font:500 clamp(26px,5vw,40px)/1.1 "Fredoka",Nunito,sans-serif;text-align:center;margin:0 0 14px;min-height:1.1em}
 form{display:flex;gap:8px}
@@ -52,7 +52,7 @@ h1::before{content:"";display:inline-block;width:.62em;height:.62em;margin-right
 dt .ic{display:block;margin:0 auto 3px;width:1.4em;height:1.4em}
 h2 .ic{vertical-align:-.12em}
 #scale span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}#scale .ic{width:1.5em;height:1.5em}
-#log .row b{display:flex;gap:5px;width:106px}#log .row b .ic{width:1.1em;height:1.1em}
+#log .row b{display:flex;justify-content:center;align-items:center;gap:5px;width:106px}#log .row b .ic{width:1.1em;height:1.1em}
 #bl em{white-space:nowrap}#bl small{font-size:12px}
 @media(max-width:480px){header .t,claude-header .t{display:none}#under button{line-height:1.15}}
 #end #badge{display:block;margin:0 0 14px;text-align:center;border-radius:14px;padding:16px 12px;position:relative;overflow:hidden;background:var(--b1);color:var(--b2)}
@@ -202,6 +202,8 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 #flist .fn{flex:1 1 120px;min-width:0;font-weight:800;overflow-wrap:anywhere}#flist .fn small{display:block;font-weight:600;opacity:.75;font-size:13px}
 #flist button{min-height:34px;padding:0 12px;font-size:14px}
 
+#swap,#duelB,#friendsB{margin:8px 8px 0 0;vertical-align:top}@media(max-width:480px){#swap{width:100%;margin-right:0}#duelB,#friendsB{width:calc(50% - 4px);margin-left:0;justify-content:center}#friendsB{margin-right:0}}
+#scale{margin-top:14px}
 </style>
 </head>
 <body>
@@ -235,14 +237,14 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <p id="say" aria-live="polite">Loading today’s word…</p>
 <p id="clue"></p>
 <p id="duelbar" hidden><span id="duelT"></span><button id="duelInv" type="button">Invite</button></p>
+</section>
+<section>
 <form id="f"><input id="q" autocomplete="off" maxlength="120" aria-label="Your question or guess" placeholder="Ask a question or guess"><button class="main" id="go">Ask</button></form>
 <div id="pips" aria-hidden="true"></div>
 <div id="timer" hidden><span id="tt">0:30</span><div class="bar" aria-hidden="true"><i id="tb"></i></div></div>
 <div id="under"><span id="left"></span><button id="clueB"><svg class="ic"><use href="#i-bulb"/></svg>Get a clue (costs 2)</button><button id="hint"><svg class="ic"><use href="#i-letter"/></svg>Get a letter (costs 2)</button></div>
 <p id="msg" role="status"></p>
 <button id="swap" hidden></button><button id="duelB"><svg class="ic"><use href="#i-duel"/></svg>Duel a friend</button><button id="friendsB"><svg class="ic"><use href="#i-user"/></svg>Friends<i id="fdot" hidden></i></button>
-</section>
-<section>
 <div id="scale"></div>
 <div id="end" hidden><div id="badge" hidden><b id="badgeT"></b><span id="badgeP"></span></div><h2 id="endT"></h2><p id="endP"></p><p id="duelRes" hidden></p><div><button class="main" id="seeB"><svg class="ic"><use href="#i-trophy"/></svg>See the leaderboard</button><button id="copy"><svg class="ic"><use href="#i-copy"/></svg><span id="copyT">Copy result</span></button><button id="cardB"><svg class="ic"><use href="#i-share"/></svg>Share card</button><button id="again">Unlimited words</button></div></div>
 <div id="tips"><p>Need a first question?</p></div>
