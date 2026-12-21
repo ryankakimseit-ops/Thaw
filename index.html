@@ -204,7 +204,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 
 #swap,#duelB,#friendsB{margin:8px 8px 0 0;vertical-align:top}@media(max-width:480px){#swap{width:100%;margin-right:0}#duelB,#friendsB{width:calc(50% - 4px);margin-left:0;justify-content:center}#friendsB{margin-right:0}}
 #scale{margin-top:14px}
-#gbtn{width:100%;margin-bottom:12px}#gbtn[hidden]{display:none}
+#gbtn{width:100%;margin-bottom:12px}#gbtn[hidden]{display:none}#forgot{margin-top:10px}#forgot[hidden],#ef[hidden],#np[hidden]{display:none}#np input{width:100%;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -283,9 +283,11 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <p>Today’s word is always free. Subscribe to keep playing extra words all day, up to 10 a day. You can cancel whenever you like.</p>
 <p id="moreP" role="status"></p>
 <div class="row2"><button class="main" id="buy">Subscribe</button><button data-x>Not now</button></div></dialog>
-<dialog id="account"><h2 id="accT">Sign in</h2><p id="accP"></p>
+<dialog id="account"><h2 id="accH">Sign in</h2><p id="accP"></p>
 <button id="gbtn" type="button" hidden>Continue with Google</button>
 <form id="ef"><input id="email" type="email" required autocomplete="email" aria-label="Email address" placeholder="Your email"><input id="password" type="password" required autocomplete="current-password" aria-label="Password" placeholder="Password"><button class="main" id="send">Sign in</button><button id="create">Create account</button></form>
+<button id="forgot" type="button" hidden>Forgot password?</button>
+<form id="np" hidden><input id="npw" type="password" required autocomplete="new-password" aria-label="New password" placeholder="New password"><button class="main" id="nps">Save password</button></form>
 <p id="emsg" role="status"></p>
 <div class="row2"><button id="manage">Manage subscription</button><button id="out">Sign out</button><button data-x>Close</button></div></dialog>
 <dialog id="stats"><h2><svg class="ic"><use href="#i-trophy"/></svg> Leaderboard</h2>
