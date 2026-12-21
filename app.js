@@ -1,0 +1,392 @@
+// Thaw's page. The server holds the word and the rules; this file only draws what the server sends.
+{
+{const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){sm.call(this);this.scrollTop=0}} // dialogs open at the top, not scrolled down to the last button
+const $=i=>document.getElementById(i);
+const T=[['Freezing','#123c8c','#fff','🧊','snow'],['Cold','#2469b0','#fff','🔵','drop'],['Lukewarm','#9ad7e0','#0d2a3a','🟢','wave'],['Warm','#ffc94d','#3a1d00','🟡','sun'],['Hot','#f58438','#2a0d00','🟠','flame'],['Boiling','#b81219','#fff','🔴','pot']];
+const NOTES={invalid:'Try a yes/no question about what it is, or guess a word. No turn used.',repeat:'You already tried that one.',failed:'That one didn’t go through. It didn’t cost a turn, so try again.',busy:'One at a time! Here’s where you are.',
+ tries:'That’s a lot of tries that didn’t count. You can still guess the word.',cap:'Thaw has hit its question limit for today. You can still guess the word.',newday:'It’s past midnight Eastern, so here is the new word.',fairuse:'That’s 10 extra words today. More tomorrow!',
+ signin:'Please sign in with your email first.',closed:'Payments aren’t open yet, so you can’t be charged.',already:'You already have unlimited words.',gone:'That round isn’t available any more, so here is today’s word.',noduel:'That duel isn’t available. Check the code, or ask your friend for a new one. Duels last a week.',duelfull:'That duel already has two players. Ask your friend to start a new one.',duel_signin:'Sign in with your email to start a duel. Your friend can join without an account.',duel_locked:'Your free duel is used. More duels come with the Duel plan, which isn’t open yet.',duel_fairuse:'You’ve started 3 duels today. Come back tomorrow, or join a friend’s duel.',friend_signin:'Sign in with your email to use friends.',nofriendcode:'That friend code doesn’t match anyone. Check it and try again.',friend_self:'That’s your own code. Send it to a friend instead.',friend_pending:'You already sent this request. They need to accept it.',friend_already:'You’re already friends.',friend_sent:'Request sent. You’ll be friends as soon as they accept.',friend_accepted:'You’re friends now!',friend_full:'Your friends list is full.',nofriend:'You can only duel friends who have accepted.',duelprivate:'That duel was made for someone else.',offline:'Can’t reach Thaw right now. Check your connection and try again.'};
+
+// Talks to the server. Tests replace it by setting window.THAW_BACKEND first.
+function realBackend(){
+ const C=window.THAW_CONFIG,sb=supabase.createClient(C.url,C.key),here=location.origin+location.pathname;
+ const session=async()=>(await sb.auth.getSession()).data.session;
+ return{
+  async call(body,needUser){
+   let s=await session();
+   if(!s&&needUser){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;s=r.data.session}
+   const r=await fetch(C.url+'/functions/v1/thaw',{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json',...(s?{Authorization:'Bearer '+s.access_token}:{})},body:JSON.stringify(body)});
+   if(r.status===401&&s&&!needUser){await sb.auth.signOut({scope:'local'});return this.call(body)}
+   return r.json();
+  },
+  // A guest keeps today's game when they add an email. Someone with an account already gets a normal sign-in link.
+  async signIn(email){
+   const s=await session(),o={emailRedirectTo:here};let r;
+   if(s?.user?.is_anonymous){r=await sb.auth.updateUser({email},o);if(r.error?.code==='email_exists')r=await sb.auth.signInWithOtp({email,options:{...o,shouldCreateUser:false}})}
+   else r=await sb.auth.signInWithOtp({email,options:o});
+   if(r.error)throw r.error;
+  },
+  signOut:()=>sb.auth.signOut(),
+  onChange:f=>sb.auth.onAuthStateChange(e=>{if(e==='SIGNED_IN'||e==='SIGNED_OUT'||e==='USER_UPDATED')setTimeout(f)}),
+ };
+}
+
+// Precision badges, rarest first. One per word: the rarest one earned.
+const ic=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const BADGES={D:['DEAD SHOT','Got the word on turn 1','🏆','trophy'],P:['PSYCHIC','Turn 1 guess was boiling','⚡','bolt'],S:['SHARPSHOOTER','Got the word on turn 2','🎯','target'],L:['DIALED IN','Got the word on turn 3','🔥','flame']};
+// Medal, initial avatar and trophy for the leaderboard rows.
+function adorn(){[...$('board').children].forEach(li=>{const b=li.firstChild,n=+b.textContent,nm=li.children[1].textContent.replace(/ \(you\)$/,'')||'?';
+ if(n<=3){b.className='m m'+n;if(n===1)b.innerHTML=ic('trophy')}
+ const a=document.createElement('i');a.className='av';a.textContent=[...nm][0].toUpperCase();a.style.background=`hsl(${Math.abs([...nm].reduce((h,c)=>h*31+c.charCodeAt(0)|0,7))%360} 55% 42%)`;li.insertBefore(a,li.children[1])})}
+const share=(k,s)=>s&&s.total?`${s[k]&&s[k]/s.total<.01?'Under 1':Math.round((s[k]||0)/s.total*100)}%`:'';
+function showBadge(k,s){const e=$('badge');e.hidden=!k;if(!k)return;e.className=k;$('badgeT').innerHTML=ic(BADGES[k][3])+BADGES[k][0];
+ $('badgeP').textContent=BADGES[k][1]+(s?.total?`. ${share(k,s)} of players got this today (${s[k]||0} of ${s.total}).`:'.')}
+function badgeList(s){$('bl').innerHTML=Object.entries(BADGES).map(([k,b])=>`<div><i class="bi ${k}">${ic(b[3])}</i><span><b>${b[0]}</b><small>${b[1]}</small></span><em>${share(k,s)||'–'}</em></div>`).join('')}
+function fx(k){
+ if(k==='D'){confetti();return}
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const r=(a,b)=>a+Math.random()*(b-a),d=document.createElement('div');d.className='fx '+k;d.setAttribute('aria-hidden','true');let h='';
+ if(k==='P'){
+  for(let i=0;i<3;i++)h+=`<i class="ring" style="--d:${i*.35}s"></i>`;
+  for(let i=0;i<18;i++)h+=`<svg class="ic sp" style="left:${r(4,90)}%;top:${r(6,82)}%;--d:${r(0,1.3)}s;color:${['#e4ccff','#fff','#c9a0ff'][i%3]}"><use href="#i-bolt"/></svg>`;
+ }else if(k==='S'){
+  h+=`<svg class="tg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="#fff" stroke="#b81219" stroke-width="8"/><circle cx="100" cy="100" r="64" fill="#b81219"/><circle cx="100" cy="100" r="38" fill="#fff"/><circle cx="100" cy="100" r="16" fill="#b81219"/><path d="M100 0v40M100 160v40M0 100h40M160 100h40" stroke="#0d2a3a" stroke-width="6" stroke-linecap="round"/></svg>`;
+  for(let i=0;i<3;i++)h+=`<i class="ring" style="--c:#ff5a5f;--d:${.55+i*.25}s"></i>`;
+ }else{
+  for(let i=0;i<22;i++){const s=r(30,84);h+=`<svg class="ic fl" style="left:${r(0,95)}%;width:${s}px;height:${s}px;color:${['#ff8a1f','#ffc233','#ff4d1a'][i%3]};--h:-${r(60,115)}vh;--r:${r(-25,25)}deg;animation-delay:${r(0,1)}s"><use href="#i-flame"/></svg>`}
+  for(let i=0;i<30;i++){const s=r(3,8);h+=`<i class="em" style="left:${r(0,100)}%;width:${s}px;height:${s}px;--h:-${r(40,100)}vh;animation-delay:${r(0,1.2)}s"></i>`}
+ }
+ d.innerHTML=h;document.body.append(d);setTimeout(()=>d.remove(),4200);
+}
+ function confetti(){for(let i=0;i<90;i++){const e=document.createElement('i');e.className='conf';e.style.cssText=`left:${Math.random()*100}vw;background:${['#ffd84d','#f2b21d','#fff3c4','#d9920a'][i%4]};--x:${Math.random()*160-80}px;--r:${Math.random()*1400-700}deg;animation:conf ${1.8+Math.random()*1.8}s ${Math.random()*.7}s ease-in forwards`;document.body.append(e);setTimeout(()=>e.remove(),4600)}}
+
+let B,G=null,ME=null,pay=false,busy=false,tab='day',mode='daily';
+const note=s=>$('msg').textContent=s||'';
+
+function scene(){
+ const w=G.letters,ts=G.log.filter(r=>typeof r.t==='number').map(r=>r.t),won=G.over==='won',cur=ts.at(-1);
+ const m=won?6:cur??0,k=m>=4?8:5,top=52+m*(m>=4?14:11),n=w.length,W=Math.min(46,372/n),x0=320-W*n/2,ey=top+52,c=won?5:cur;
+ // Everyone sees the same scene on the same day. Extra words each get their own.
+ const all=window.THAW_SCENES,pick=G.mode==='daily'?G.day:parseInt(String(G.id).slice(0,6),16)||0,S=all[((pick%all.length)+all.length)%all.length];
+ const eye=x=>c===0?`<path d="M${x-14} ${ey-8}l14 8l-14 8" />`:c>=4&&!won?`<circle cx="${x}" cy="${ey}" r="13" fill="#0d2a3a"/><circle cx="${x+4}" cy="${ey-5}" r="5" fill="#fff" stroke="none"/>`:won?`<path d="M${x-13} ${ey+4}q13 -18 26 0"/>`:`<circle cx="${x}" cy="${ey}" r="9" fill="#0d2a3a"/><circle cx="${x+3}" cy="${ey-3}" r="3" fill="#fff" stroke="none"/>`;
+ const mouth=won?`<path d="M298 ${ey+10}q22 30 44 0z" fill="#b81219"/>`:c===0?`<path d="M298 ${ey+18}l8 -7l8 7l8 -7l8 7l8 -7l6 7"/>`:c===1?`<path d="M304 ${ey+20}q16 -12 32 0"/>`:c>=4?`<ellipse cx="320" cy="${ey+18}" rx="9" ry="11" fill="#0d2a3a"/>`:`<path d="M304 ${ey+12}q16 12 32 0"/>`;
+ const lg=G.log.length,rxn=scene.pl!==lg;scene.pl=lg;const rxc=rxn&&lg?`class="rx r${won?'w':c}" style="transform-origin:320px 290px;transform-box:view-box"`:'';
+ const cheek=won?['#ff9fb8',.55]:c==null?null:c<=1?['#7fc1ff',.45]:c===3?['#ffb3a0',.4]:c===4?['#ff7a55',.55]:c===5?['#ff3b30',.6]:null;
+ const cheeks=cheek?[250,390].map(cx=>`<ellipse cx="${cx}" cy="${ey+24}" rx="17" ry="10" fill="${cheek[0]}" opacity="${cheek[1]}"/>`).join(''):'';
+ const brows=won||c==null?'':c===0?`<path d="M246 ${ey-26}l24 7M394 ${ey-26}l-24 7"/>`:c===1?`<path d="M246 ${ey-20}l24 -8M394 ${ey-20}l-24 -8"/>`:c>=4?`<path d="M248 ${ey-30}q12 -10 26 -2M392 ${ey-30}q-12 -10 -26 -2"/>`:'';
+ const dr=(x,y,cls,dl)=>`<g transform="translate(${x} ${y})"><path class="sw ${cls}" style="animation-delay:${dl}s" d="M0 0q-8 12 0 17q8 -5 0 -17z" fill="#bfeaf8" stroke="#0d2a3a" stroke-width="2"/></g>`;
+ const sweat=won||c==null?'':c===3?dr(404,top+26,'',0):c===4?dr(404,top+26,'',0)+dr(236,top+34,'',.6):c===5?dr(410,top+22,'f',0)+dr(228,top+30,'f',.25)+dr(430,top+60,'f',.5)+dr(212,top+70,'f',.1):'';
+ const breath=!won&&c===0?[0,.7,1.4].map(d=>`<circle class="puff" style="animation-delay:${d}s" cx="300" cy="${ey+36}" r="9" fill="#fff" opacity="0"/>`).join(''):'';
+
+ const L=x=>x+m*k,R=x=>x-m*k,geo=q=>{const kk=q>=4?8:5;return{h:290-(52+q*(q>=4?14:11)),w:416-2*q*kk}},pm=scene.pm;scene.pm=m;const g1=geo(m),g0=pm==null||pm===m?null:geo(pm),melt=g0?`class="melt" style="--sy:${g0.h/g1.h};--sx:${g0.w/g1.w};transform-origin:320px 290px"`:"";
+ const body=`M${L(112)} 290C${L(104)} 220 ${L(106)} 130 ${L(118)} ${top+12}Q${L(118)} ${top} ${L(132)} ${top}C250 ${top-8+m*2} 390 ${top+8} ${R(508)} ${top}Q${R(522)} ${top} ${R(522)} ${top+12}C${R(534)} 130 ${R(536)} 220 ${R(528)} 290Z`;
+ $('scene').innerHTML=`<defs><linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4fdff"/><stop offset="1" stop-color="#86cfe8"/></linearGradient><clipPath id="cl"><path d="${body}"/></clipPath></defs>
+ ${c<=1?[[60,60],[585,90],[40,200],[600,220],[90,130],[555,30]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#fff" opacity=".85"/>`).join(''):''}
+ ${c>=4?[190,320,450].map((x,i)=>`<path class="rise" style="animation-delay:${i*.6}s" d="M${x} ${top-8}q-14 -12 0 -22t0 -22" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/>`).join(''):''}
+ ${S.draw(c??0)}
+ <rect x="84" y="288" width="472" height="14" rx="7" fill="#14222b"/>
+ <ellipse cx="320" cy="289" rx="${205+m*12}" ry="${4+m*3}" fill="#6dc4e6"/>
+ <g ${rxc}><g ${c===0&&!won?'class="shake"':''}><g ${melt}>
+ ${won?'':`<path d="${body}" fill="url(#ice)"/><g clip-path="url(#cl)"><path d="M${R(470)} 0H640V300H${R(420)}Q${R(500)} 170 ${R(470)} 0Z" fill="#4fa9d1" opacity=".45"/><path d="M${L(134)} ${top+40}Q${L(130)} 160 ${L(134)} 220" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/></g>`}
+ ${cheeks}<g fill="none" stroke="#0d2a3a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><g class="blink">${eye(268)}${eye(372)}</g>${brows}${mouth}</g>${sweat}${breath}
+ ${[...w].map((ch,i)=>{const on=!!ch;return `<rect x="${x0+i*W+2}" y="212" width="${W-4}" height="54" rx="8" fill="${on?'#fff':'#0d2a3a'}" opacity="${on?1:.28}"/>${on?`<text x="${x0+i*W+W/2}" y="251" text-anchor="middle" font-weight="500" font-family="Fredoka,Nunito,sans-serif" font-size="${Math.min(34,W*.8)}" fill="#0d2a3a">${ch.toUpperCase()}</text>`:''}`}).join('')}
+ </g></g></g>
+ ${m>=2&&!won?(m>=4?[L(118),R(524),L(150),R(492)]:[L(118),R(524)]).map((x,i)=>`<path class="drip" style="animation-delay:${i*.5}s" d="M${x} ${i>1?230:190}q-9 14 0 18q9 -4 0 -18z" fill="#6dc4e6" stroke="#0d2a3a" stroke-width="2"/>`).join(''):''}`;
+ $('scene').setAttribute('aria-label',`Ice cube over a ${S.name}, holding a ${n}-letter word: ${w.map(ch=>ch||'blank').join(' ')}`);
+ document.documentElement.style.setProperty('--day',S.bg);
+ if(c==null)delete document.body.dataset.t;else document.body.dataset.t=c;
+ return{c,n,won};
+}
+// 30 seconds per question. The clock pauses while the judge is thinking and while the intro is showing. Running out costs the turn.
+const TURN_MS=30000;let dl=0,tTick=null,tLast=0,tKey='',tUsed=-1,expiring=false;
+const tPaused=()=>busy||expiring||!!document.getElementById('intro');
+const tSave=()=>{try{localStorage.setItem('thaw.dl',JSON.stringify({k:tKey,u:tUsed,d:dl}))}catch(e){}};
+function tShow(){const r=Math.max(0,dl-Date.now()),s=Math.ceil(r/1000);$('tt').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('tb').style.transform=`scaleX(${Math.min(1,r/TURN_MS)})`;$('timer').classList.toggle('low',s<=10)}
+function timerSync(){
+ if(!G||G.over){$('timer').hidden=true;return}
+ $('timer').hidden=false;
+ const key=G.mode+':'+(G.id||G.day),u=G.used;
+ if(key!==tKey||u!==tUsed){tKey=key;tUsed=u;let d=0;try{const s=JSON.parse(localStorage.getItem('thaw.dl')||'null');if(s&&s.k===key&&s.u===u)d=s.d}catch(e){}dl=d||Date.now()+TURN_MS;tSave()}
+ if(!tTick){tLast=Date.now();tTick=setInterval(tick,250)}
+ tShow();
+}
+async function tick(){
+ const now=Date.now(),dt=now-tLast;tLast=now;
+ if(!G||G.over)return;
+ if(tPaused()){dl+=dt;tSave();tShow();return}
+ tShow();{const sl=Math.ceil((dl-now)/1000);if(sl>0&&sl<=5){if(tick.s!==sl){tick.s=sl;SFX.tick()}}else tick.s=0}
+ if(dl<=now)await timeUp();
+}
+async function timeUp(){expiring=true;const before=G.used;try{const n=await send(turn({action:'pass'}),true);if(G.used===before){dl=Date.now()+5000;tSave();note(NOTES[n]||NOTES.offline)}else{SFX.buzz();note('Time’s up! That cost you a turn.')}}finally{expiring=false}}
+function draw(){
+ $('accT').textContent=ME?.email?'Account':'Sign in';
+ if(!G)return;
+ const{c,n,won}=scene(),over=!!G.over,word=G.letters.join('');
+ $('say').textContent=won?'Melted!':over?'Frozen solid':c==null?'Still frozen':T[c][0]+(c===5?'!':'');
+ $('day').textContent=G.mode==='daily'?'No. '+(G.day+1):G.mode==='duel'?'Duel':'Extra';
+ $('clue').textContent=G.clue?`Clue: ${G.clue} · ${n} letters`:G.broad?`Category: ${G.broad} · ${n} letters`:`${n} letters`;
+ $('left').textContent=G.left+(G.left===1?' turn left':' turns left');
+ $('pips').innerHTML=Array.from({length:G.max},(_,i)=>`<i class="${i<G.max-G.left?'u':''}"></i>`).join('');$('pips').hidden=over;
+ $('go').disabled=busy;$('clueB').disabled=busy||!!G.clue||G.left<3;$('hint').disabled=busy||G.left<3||G.letters.filter(x=>!x).length<=2;
+ $('f').hidden=$('under').hidden=$('clue').hidden=over;
+ $('swap').hidden=over&&G.mode==='daily';$('swap').disabled=busy;$('swap').textContent=G.mode==='daily'?ME?.unlimited?'Play an extra word':'Unlimited words':'Back to today’s word';
+ $('tips').hidden=!!G.log.length||over;timerSync();
+ $('log').replaceChildren(...G.log.map(r=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b');li.className='row';s.textContent=r.q;
+  const k=r.t==='hint'?['Hint','#0d2a3a','#fff','','bulb']:r.t==='win'?['Got it','#0d2a3a','#fff','','star']:r.t==='time'?['Out of time','#0d2a3a','#fff','','drop']:T[r.t];b.innerHTML=ic(k[4])+k[0];b.style.cssText=`--c:${k[1]};--k:${k[2]}`;li.append(s,b);return li}).reverse());
+ $('end').hidden=!over;duelBar();
+ if(over){showBadge(G.badge,G.badges);$('endT').textContent=won?`It was ${word}`:`The word was ${word}`;
+  $('endP').textContent=(won?`You melted it in ${G.used} of ${G.max} turns and scored ${G.points} points.`:'Out of turns this time.')+(G.mode==='daily'?' A new word freezes over at midnight Eastern.':'');duelDraw();
+  $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Play an extra word':'Unlimited words'}
+}
+function take(d){if(d.round){G=d.round;ME=d.me;pay=d.payments;mode=G.mode}return d.note}
+// Sends one action and redraws. Returns the server's note, if any.
+const lock=q=>{if(!q){draw();return}['go','clueB','hint','swap'].forEach(i=>{const e=$(i);if(e)e.disabled=true});const l=$('log');if(!l)return;const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b');li.className='row pend';s.textContent=q;b.textContent='thinking…';li.append(s,b);l.prepend(li);const t=$('tips');if(t)t.hidden=true};
+async function send(body,needUser){
+ if(busy)return 'wait';busy=true;note('');lock(body.action==='ask'?body.text:'');let n;
+ try{n=take(await B.call(body,needUser))}catch(e){console.error(e);n='offline'}
+ busy=false;draw();return n;
+}
+const turn=b=>({...b,id:G.mode==='extra'||G.mode==='duel'?G.id:undefined,day:G.day});
+async function ask(text){
+ text=text.trim();if(!text||!G||G.over||busy)return;
+ SFX.send();const before=G.used,pb=G.badge,n=await send(turn({action:'ask',text,left:Math.max(0,Math.round((dl-Date.now())/1000))}),true);note(NOTES[n]);
+ if(G.used!==before){$('q').value='';SFX.answer(G.log[G.log.length-1]);if(G.over==='lost')setTimeout(SFX.lose,450)}
+ if(G.badge&&G.badge!==pb&&G.used!==before)fx(G.badge);
+ if(!G.over)$('q').focus();
+}
+async function extra(){
+ if(!ME?.unlimited)return offer();
+ const n=await send({action:'extra'},true);if(n==='locked')return offer();note(NOTES[n]);scrollTo(0,0);
+}
+const back=async()=>{note(NOTES[await send({action:'state'})])};
+function offer(){$('moreP').textContent=pay?ME?.email?'':'You’ll need to sign in first, so your subscription works on every device.':NOTES.closed;$('buy').hidden=!pay;$('buy').textContent=ME?.email?'Subscribe':'Sign in first';if(!$('more').open)$('more').showModal()}
+async function go(action,msg){$(msg).textContent='One moment…';try{const d=await B.call({action},true);if(d.url?.startsWith('https://')){location.href=d.url;return}$(msg).textContent=NOTES[d.note]||NOTES.failed}catch{$(msg).textContent=NOTES.offline}}
+function account(){
+ const e=ME?.email;$('accT').textContent=e?'Your account':'Sign in';
+ $('accP').textContent=e?`Signed in as ${e}. ${ME.unlimited?'You have unlimited words.':'You get one free word a day.'}`:'You can play without an account. Sign in to join the leaderboard, keep your streak on every device, or get unlimited words. No password needed.';
+ $('ef').hidden=!!e;$('out').hidden=!e;$('manage').hidden=!e||!ME.subscribed;$('emsg').textContent='';$('account').showModal();
+}
+async function board(){
+ const want=tab;$('tabDay').setAttribute('aria-pressed',tab==='day');$('tabAll').setAttribute('aria-pressed',tab==='all');
+ $('nf').hidden=!ME?.email;$('joinB').hidden=!!ME?.email;$('bmsg').textContent='Loading scores…';$('board').replaceChildren();
+ let rows;try{const d=await B.call({action:'board',tab});rows=d.rows;if(!rows)throw 0;badgeList(d.badges)}catch{$('bmsg').textContent=NOTES.offline;return}
+ if(want!==tab)return;
+ $('board').replaceChildren(...rows.map(r=>{const li=document.createElement('li');if(r.me)li.className='me';[['b',r.rank],['span',r.name+(r.me?' (you)':'')],['em',want==='day'?r.won?r.points+' pts · '+r.used+(r.used===1?' turn':' turns'):'Not solved':`${r.points} pts · ${r.solved} solved`]].forEach(([t,x])=>{const e=document.createElement(t);e.textContent=x;li.append(e)});return li}));adorn();
+ $('bmsg').textContent=rows.length?want==='day'?'Most points wins. Fewer turns means more points.':'Total points from every daily word solved.':want==='day'?'No scores yet today. Finish the daily word to take first place.':'Nobody has solved a daily word yet.';
+}
+function scores(){$('nmsg').textContent='';if(document.activeElement!==$('nick'))$('nick').value=ME?.name||'';const s=ME?.stats||{played:0,won:0,streak:0,best:0};
+ $('sd').innerHTML=[['Played',s.played],['Win %',s.played?Math.round(s.won/s.played*100):0],['Streak',s.streak],['Best',s.best]].map((r,i)=>`<div><dt>${ic(['play','check','flame','star'][i])}${r[0]}</dt><dd>${Number(r[1])}</dd></div>`).join('');
+ if(!$('stats').open)$('stats').showModal();board()}
+
+$('f').onsubmit=e=>{e.preventDefault();ask($('q').value)};
+$('clueB').onclick=async()=>{SFX.hint();note(NOTES[await send(turn({action:'hint',kind:'clue'}),true)])};
+$('hint').onclick=async()=>{SFX.hint();note(NOTES[await send(turn({action:'hint',kind:'letter'}),true)])};
+$("again").onclick=()=>G?.mode==="duel"?duelOpen():extra();
+$("swap").onclick=()=>G?.mode==="extra"||G?.mode==="duel"?back():extra();
+$('seeB').onclick=$('statB').onclick=scores;
+$('helpB').onclick=()=>$('help').showModal();
+$('accB').onclick=account;
+$('joinB').onclick=()=>{$('stats').close();account()};
+$('buy').onclick=()=>{if(ME?.email)go('checkout','moreP');else{$('more').close();account()}};
+$('manage').onclick=()=>go('portal','emsg');
+$('out').onclick=async()=>{await B.signOut();$('account').close()};
+$('ef').onsubmit=async e=>{e.preventDefault();$('send').disabled=true;$('emsg').textContent='Sending…';
+ try{await B.signIn($('email').value.trim());$('emsg').textContent='Check your email and open the link on this device.'}catch(x){console.error(x);$('emsg').textContent=x?.status===429?'Too many emails right now. Wait a few minutes and try again.':'That didn’t send. Check the address and try again.'}$('send').disabled=false};
+$('nf').onsubmit=async e=>{e.preventDefault();const name=$('nick').value.trim();if(!name){$('nmsg').textContent='Type a nickname first.';return}
+ $('post').disabled=true;try{const d=await B.call({action:'name',name},true);if(d.me)ME=d.me;$('nmsg').textContent=d.note?NOTES[d.note]||NOTES.failed:'Saved. Your daily scores show under this name.';board()}catch{$('nmsg').textContent=NOTES.offline}$('post').disabled=false};
+$('tabDay').onclick=()=>{tab='day';board()};$('tabAll').onclick=()=>{tab='all';board()};
+$('copy').onclick=async()=>{const s=`Thaw ${G.mode==='daily'?'No. '+(G.day+1):G.mode==='duel'?'duel':'extra word'}: ${G.over==='won'?G.used:'X'}/${G.max} · ${G.points||0} pts${G.badge?` ${BADGES[G.badge][2]} ${BADGES[G.badge][0]}`:''}\n`+G.log.map(r=>r.t==='win'?'💧':r.t==='hint'?'💡':r.t==='time'?'⏰':T[r.t][3]).join('')+(window.THAW_BACKEND?'':'\n'+location.origin);
+ try{await navigator.clipboard.writeText(s);$('copyT').textContent='Copied';setTimeout(()=>$('copyT').textContent='Copy result',1600)}catch{note(s)}};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('scale').innerHTML=T.map(t=>`<span style="--c:${t[1]};--k:${t[2]}">${ic(t[4])}${t[0]}</span>`).join('');
+['Is it bigger than a toaster?','Would you see one every day?','Is it soft?'].forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);$('tips').append(b)});
+
+// Duels: the same word for two players. The server picks it, so there is nothing to type but a friend's code.
+const DK='thaw.duel',dsave=c=>{try{localStorage.setItem(DK,c||'')}catch(e){}},dget=()=>{try{return localStorage.getItem(DK)||''}catch(e){return''}};
+const dlink=c=>location.origin+location.pathname+'#duel='+c;
+let dtimer=null;
+function duelBar(){
+ const d=G?.duel,b=$('duelbar');b.hidden=!d||(G.over&&d.result!=null);
+ if(!d){duelSync();return}
+ const o=d.opp;let t;
+ if(!o)t=`Waiting for your friend · code ${d.code}`;
+ else if(G.over)t=o.done?'':`You finished. Waiting for ${o.name}…`;
+ else t=o.done?`${o.name} has finished. Beat their score!`:`Duel with ${o.name==='Your friend'?'your friend':o.name} · they’re on turn ${Math.min(o.used+1,G.max)} of ${G.max}`;
+ $('duelT').textContent=t;$('duelInv').hidden=!!o;b.hidden=!t;duelSync();
+}
+// Under the end card: who won, once both players are done.
+function duelDraw(){
+ const d=G?.duel,e=$('duelRes');e.hidden=!d;if(!d)return;
+ const o=d.opp?.name||'Your friend';
+ if(d.result){const s=d.scores;e.textContent=d.result==='win'?`You win! ${s.you} points to ${s.them}.`:d.result==='lose'?`${o} wins, ${s.them} points to ${s.you}.`:`It’s a draw, ${s.you} points each.`}
+ else e.textContent=d.opp?`Waiting for ${o} to finish. This updates by itself.`:'Your friend hasn’t joined yet. Send them the invite.';
+}
+// While a duel is open and not finished by both, quietly check how the other player is doing. It costs no questions.
+function duelSync(){
+ const live=G?.mode==='duel'&&G.duel&&!(G.over&&G.duel.result!=null);
+ if(live&&!dtimer)dtimer=setInterval(duelPoll,5000);
+ if(!live&&dtimer){clearInterval(dtimer);dtimer=null}
+}
+async function duelPoll(){
+ if(busy||document.hidden||G?.mode!=='duel')return;
+ const code=G.duel.code,had=G.log.length;
+ try{const d=await B.call({action:'duel_state',code},true);if(busy||!d.round||G?.mode!=='duel'||G.duel?.code!==code||d.round.log.length<had)return;take(d);draw()}catch(e){}
+}
+async function duelEnter(action){
+ const code=action==='duel_new'?'':$('duelIn').value;
+ const n=await send({action,code:action==='duel_state'?dget():code},true);
+ if(n){$('duelInfo').textContent=NOTES[n]||NOTES.failed;return false}
+ if(G?.mode==='duel'){dsave(G.duel.code);return true}
+ return false;
+}
+function duelInvite(){
+ const c=G.duel.code;$('duelInfo').textContent='';$('duelStart').hidden=true;$('duelJoinF').hidden=true;$('duelInvite').hidden=false;
+ $('duelCode').textContent=c;$('duelLink').value=dlink(c);$('duelShare').hidden=!navigator.share;
+ if(!$('duel').open)$('duel').showModal();
+}
+async function duelOpen(){
+ $('duelInfo').textContent='';$('duelInvite').hidden=true;$('duelStart').hidden=false;$('duelJoinF').hidden=false;$('duelIn').value='';
+ $('duelResume').hidden=!dget()||(G?.mode==='duel'&&!G.over);$('duelGo').disabled=true;
+ if(!$('duel').open)$('duel').showModal();
+ try{const d=await B.call({action:'duel_status'},true),s=d.status;
+  $('duelInfo').textContent=!s?NOTES.offline:s.can?(s.why==='free'?'This one’s on us: your first duel is free.':`You can start ${s.left} more ${s.left===1?'duel':'duels'} today.`):NOTES['duel_'+s.why]||'';
+  $('duelGo').disabled=!s?.can;
+  if(s?.why==='signin'){$('duelGo').disabled=false;$('duelGo').textContent='Sign in to start a duel'}else $('duelGo').textContent='Start a duel';
+ }catch{$('duelInfo').textContent=NOTES.offline}
+}
+$('duelB').onclick=duelOpen;
+$('duelGo').onclick=async()=>{
+ if($('duelGo').textContent.startsWith('Sign in')){$('duel').close();account();return}
+ $('duelGo').disabled=true;const ok=await duelEnter('duel_new');$('duelGo').disabled=false;
+ if(ok){scrollTo(0,0);duelInvite()}
+};
+$('duelResume').onclick=async()=>{if(await duelEnter('duel_state')){$('duel').close();scrollTo(0,0)}else dsave('')};
+$('duelJoinF').onsubmit=async e=>{e.preventDefault();if(!$('duelIn').value.trim()){$('duelInfo').textContent='Type the code your friend sent you.';return}
+ if(await duelEnter('duel_join')){$('duel').close();scrollTo(0,0)}};
+$('duelPlay').onclick=()=>{$('duel').close();$('q').focus()};
+$('duelInv').onclick=()=>{if(G?.duel)duelInvite()};
+$('duelCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('duelLink').value);$('duelCopy').textContent='Copied';setTimeout(()=>$('duelCopy').textContent='Copy link',1600)}catch{$('duelLink').select()}};
+$('duelShare').onclick=()=>navigator.share({title:'Thaw duel',text:'Same secret word, 6 turns. Can you beat me?',url:$('duelLink').value}).catch(()=>{});
+// Friends: add people with their friend code, then challenge them to a duel without sending any link.
+let FR=null,ftimer=null,fSure='';
+function fDot(){const n=(FR?.list||[]).filter(f=>f.status==='incoming'||f.invite).length;$('fdot').hidden=!n;$('friendsB').setAttribute('aria-label',n?`Friends, ${n} waiting`:'Friends')}
+async function friendsLoad(){
+ if(!ME?.email){FR=null;fDot();return}
+ try{const d=await B.call({action:'friends_list'},true);if(d.friends){FR=d.friends;fDot()}}catch(e){}
+}
+const fRec=r=>r.w+r.l+r.d?`You ${r.w}–${r.l}${r.d?`–${r.d}`:''}`:'';
+function fBtn(t,fn,main){const b=document.createElement('button');b.textContent=t;if(main)b.className='main';b.onclick=fn;return b}
+function friendsDraw(){
+ const out=!ME?.email;$('fOut').hidden=!out;$('fIn1').hidden=out;if(out||!FR)return;
+ $('fcode').textContent=FR.code;const ul=$('flist');ul.textContent='';
+ for(const f of FR.list){
+  const li=document.createElement('li'),n=document.createElement('span'),s=document.createElement('small');n.className='fn';n.textContent=f.name;
+  s.textContent=f.status==='incoming'?'Wants to be friends':f.status==='outgoing'?'Request sent':f.invite?'Challenged you to a duel':f.sent?'Waiting for them to join':fRec(f.record);if(s.textContent)n.append(s);li.append(n);
+  if(f.status==='incoming'){li.append(fBtn('Accept',()=>fact({action:'friend_accept',code:f.code}),true),fBtn('Decline',()=>fact({action:'friend_remove',code:f.code})))}
+  else if(f.status==='outgoing')li.append(fBtn('Cancel',()=>fact({action:'friend_remove',code:f.code})));
+  else{
+   li.append(f.invite?fBtn('Join duel',()=>fJoin(f),true):fBtn(f.sent?'Resume duel':'Duel',()=>fDuel(f),!f.sent));
+   li.append(fBtn(fSure===f.code?'Sure?':'Remove',()=>{if(fSure===f.code){fSure='';fact({action:'friend_remove',code:f.code})}else{fSure=f.code;friendsDraw()}}));
+  }
+  ul.append(li);
+ }
+}
+async function fact(body){
+ try{const d=await B.call(body,true);if(d.friends){FR=d.friends;fDot()}$('fmsg').textContent=d.note?NOTES[d.note]||NOTES.failed:'';if(!d.note||d.friends)friendsDraw()}catch{$('fmsg').textContent=NOTES.offline}
+}
+async function fDuel(f){
+ const n=await send({action:'duel_new',friend:f.code},true);if(n){$('fmsg').textContent=NOTES[n]||NOTES.failed;return}
+ if(G?.duel)dsave(G.duel.code);$('friends').close();scrollTo(0,0);note(`Duel sent to ${f.name}. They’ll see it when they open Thaw. Start playing!`);friendsLoad();
+}
+async function fJoin(f){
+ const n=await send({action:'duel_join',code:f.invite},true);if(n){$('fmsg').textContent=NOTES[n]||NOTES.failed;friendsLoad().then(friendsDraw);return}
+ if(G?.duel)dsave(G.duel.code);$('friends').close();scrollTo(0,0);note(`Duel with ${f.name}: go!`);friendsLoad();
+}
+async function friendsOpen(){
+ fSure='';$('fmsg').textContent='';$('fIn').value='';if(!$('friends').open)$('friends').showModal();
+ $('fShare').hidden=!navigator.share;friendsDraw();await friendsLoad();friendsDraw();
+ clearInterval(ftimer);ftimer=setInterval(async()=>{if(!$('friends').open){clearInterval(ftimer);return}if(document.hidden)return;await friendsLoad();if(!fSure)friendsDraw()},8000);
+}
+$('friendsB').onclick=friendsOpen;
+$('fSign').onclick=()=>{$('friends').close();account()};
+$('fAddF').onsubmit=async e=>{e.preventDefault();const c=$('fIn').value.trim();if(!c){$('fmsg').textContent='Type your friend’s code first.';return}
+ $('fAddB').disabled=true;await fact({action:'friend_add',code:c});$('fAddB').disabled=false;if(/sent|accepted/.test($('fmsg').textContent))$('fIn').value=''};
+$('fCopy').onclick=async()=>{try{await navigator.clipboard.writeText(FR.code);$('fCopy').textContent='Copied';setTimeout(()=>$('fCopy').textContent='Copy code',1600)}catch{}};
+$('fShare').onclick=()=>navigator.share({title:'Thaw',text:`Add me on Thaw and let’s duel! My friend code is ${FR.code}`}).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)friendsLoad()});
+
+(async()=>{
+ try{B=window.THAW_BACKEND||realBackend()}catch(e){console.error(e);$('say').textContent='Thaw isn’t connected yet';return}
+ const load=async()=>{const n=await send({action:'state',mode});if(n==='offline'&&!G)$('say').textContent=NOTES.offline};
+ await load();friendsLoad();
+ {const m=/^#duel=([A-Za-z0-9]{6})$/.exec(location.hash);
+  if(m){history.replaceState(null,'',location.pathname);const n=await send({action:'duel_join',code:m[1]},true);if(n)note(NOTES[n]||NOTES.failed);else if(G?.mode==='duel')dsave(G.duel.code)}
+  else if(dget()){const n=await send({action:'duel_state',code:dget()});if(n==='noduel')dsave('');if(G?.mode==='duel'&&G.over)await send({action:'state'})}}
+ // Signing in or out mid-question waits for that question to finish.
+ B.onChange?.(async()=>{while(busy)await new Promise(r=>setTimeout(r,100));mode='daily';await load();friendsLoad()});
+ // Payment takes a moment to reach us after Stripe sends the player back.
+ if(location.hash==='#paid'){history.replaceState(null,'',location.pathname);for(let i=0;i<8&&!ME?.unlimited;i++){note('Thanks! Unlocking your words…');await new Promise(r=>setTimeout(r,2000));await load()}note(ME?.unlimited?'Unlimited words are on. Have fun!':'Your payment is still going through. Refresh in a minute.')}
+})();
+
+
+// Result card: a picture to share. It never shows the secret word.
+const CARD_TIERS=['#123c8c','#2469b0','#9ad7e0','#ffc94d','#f58438','#b81219'],CARD_LOST=['#6fa3ff','#4f8fe0','#9ad7e0','#ffc94d','#f58438','#e8434a'];
+function cardCanvas(d){
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F='Fredoka,Nunito,system-ui,sans-serif';
+ const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+ const g=x.createLinearGradient(0,0,0,H);if(d.won){g.addColorStop(0,'#e6f8fd');g.addColorStop(1,'#9ad7e0')}else{g.addColorStop(0,'#3a78b8');g.addColorStop(1,'#123c8c')}
+ x.fillStyle=g;x.fillRect(0,0,W,H);
+ const ink=d.won?'#0d2a3a':'#fff';
+ x.fillStyle=d.won?'#ffffff88':'#ffffff22';[[120,140,60],[940,200,36],[80,640,28],[990,700,48],[200,1180,34],[900,1240,52]].forEach(p=>{x.beginPath();x.arc(p[0],p[1],p[2],0,7);x.fill()});
+ // Title, drawn as thick rounded letters
+ x.save();x.translate(240,50);x.scale(1.7,1.7);x.lineCap='round';x.lineJoin='round';
+ [['M8 14H62M35 14V78',16],['M14 6V78M14 52C14 34 56 34 56 52V78',101],['M10 58a20 20 0 1 0 40 0a20 20 0 1 0-40 0M50 38V78',186],['M6 36L20 78L35 48L50 78L64 36',271]].forEach(l=>{x.save();x.translate(l[1],12);const p=new Path2D(l[0]);x.strokeStyle='#0d2a3a';x.lineWidth=26;x.stroke(p);x.strokeStyle='#fff';x.lineWidth=13;x.stroke(p);x.restore()});
+ x.restore();
+ x.textAlign='center';x.fillStyle=ink;x.font='600 46px '+F;x.fillText(d.title,W/2,290);
+ // Cube
+ const cx=540,cy=560,S=360;
+ x.fillStyle=d.won?'#7fd0ea':'#0b2a6b';x.beginPath();x.ellipse(cx,cy+S/2+24,S*.62,26,0,0,7);x.fill();
+ const cg=x.createLinearGradient(0,cy-S/2,0,cy+S/2);cg.addColorStop(0,'#f4feff');cg.addColorStop(1,'#a9e3f5');
+ rr(cx-S/2,cy-S/2,S,S,100);x.fillStyle=cg;x.fill();x.lineWidth=14;x.strokeStyle='#fff';x.stroke();
+ x.strokeStyle='#fff';x.lineWidth=16;x.lineCap='round';x.beginPath();x.moveTo(cx-S/2+40,cy-S/2+110);x.quadraticCurveTo(cx-S/2+34,cy-S/2+58,cx-S/2+84,cy-S/2+44);x.stroke();
+ const ey=cy-10;x.fillStyle=d.won?'#ff9fb8':'#9fc8ff';x.globalAlpha=.7;[cx-100,cx+100].forEach(px=>{x.beginPath();x.ellipse(px,ey+62,34,20,0,0,7);x.fill()});x.globalAlpha=1;
+ x.strokeStyle='#0d2a3a';x.lineWidth=11;x.lineCap='round';
+ if(d.won){[cx-70,cx+70].forEach(px=>{x.beginPath();x.moveTo(px-30,ey+6);x.quadraticCurveTo(px,ey-44,px+30,ey+6);x.stroke()});x.fillStyle='#b81219';x.beginPath();x.moveTo(cx-48,ey+48);x.quadraticCurveTo(cx,ey+128,cx+48,ey+48);x.closePath();x.fill();x.stroke()}
+ else{x.fillStyle='#0d2a3a';[cx-70,cx+70].forEach(px=>{x.beginPath();x.ellipse(px,ey+4,22,27,0,0,7);x.fill()});x.fillStyle='#fff';[cx-70,cx+70].forEach(px=>{x.beginPath();x.arc(px-8,ey-6,9,0,7);x.fill();x.beginPath();x.arc(px+8,ey+14,4.5,0,7);x.fill()});
+  x.lineWidth=12;x.beginPath();x.moveTo(cx-60,ey+102);x.quadraticCurveTo(cx,ey+50,cx+60,ey+102);x.stroke();
+  x.beginPath();x.moveTo(cx-104,ey-36);x.lineTo(cx-46,ey-62);x.moveTo(cx+104,ey-36);x.lineTo(cx+46,ey-62);x.stroke();
+  x.fillStyle='#bfeaf8';x.strokeStyle='#6dc4e6';x.lineWidth=5;x.beginPath();x.moveTo(cx+104,ey+36);x.quadraticCurveTo(cx+80,ey+80,cx+104,ey+90);x.quadraticCurveTo(cx+128,ey+80,cx+104,ey+36);x.fill();x.stroke();x.strokeStyle='#0d2a3a'}
+
+ // Score
+ x.font='700 150px '+F;if(d.won){x.lineJoin='round';x.lineWidth=14;x.strokeStyle='#0d2a3a';x.strokeText(d.pts+' pts',W/2,900);const tg=x.createLinearGradient(0,790,0,910);tg.addColorStop(0,'#fff6c2');tg.addColorStop(.5,'#ffd23f');tg.addColorStop(1,'#ff9f1c');x.fillStyle=tg}else x.fillStyle=ink;x.fillText(d.won?d.pts+' pts':'Not this time',W/2,900);x.fillStyle=ink;
+ x.font='600 52px '+F;x.fillText((d.won?d.used:'X')+'/'+d.max+' turns',W/2,972);
+ if(d.badge){x.font='700 40px '+F;const bw=x.measureText(d.badge).width+80;rr(W/2-bw/2,1004,bw,72,36);x.fillStyle='#ffc233';x.fill();x.lineWidth=5;x.strokeStyle='#3a1d00';x.stroke();x.fillStyle='#3a1d00';x.fillText(d.badge,W/2,1054)}
+ // Temperature row
+ const n=Math.min(d.seq.length,9),sz=n>7?74:88,gap=14,tw=n*sz+(n-1)*gap;let sx=(W-tw)/2;
+ d.seq.slice(0,n).forEach(t=>{rr(sx,1120,sz,sz,20);x.fillStyle=typeof t==='number'?(d.won?CARD_TIERS:CARD_LOST)[t]:t==='win'?'#ffd84d':t==='hint'?'#fff3c4':'#8a97a3';x.fill();x.lineWidth=5;x.strokeStyle=d.won?'#0d2a3a':'#fff';x.stroke();sx+=sz+gap});
+ x.fillStyle=ink;x.font='600 38px '+F;x.fillText(d.where||'Can you melt it too?',W/2,1280);
+ // Shine: a glossy sheen across the whole card and a few sparkles
+ const sh=x.createLinearGradient(0,0,W,H);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.38,'rgba(255,255,255,0)');sh.addColorStop(.48,'rgba(255,255,255,.38)');sh.addColorStop(.52,'rgba(255,255,255,.5)');sh.addColorStop(.58,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=sh;x.fillRect(0,0,W,H);
+ const star=(px,py,r)=>{x.save();x.translate(px,py);x.fillStyle='#fff';x.shadowColor='#bff3ff';x.shadowBlur=r;x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rad=i%2?r*.28:r;x.lineTo(Math.cos(a)*rad,Math.sin(a)*rad)}x.closePath();x.fill();x.restore()};
+ [[250,420,34],[840,380,26],[800,690,40],[215,760,24],[600,250,22],[930,930,28],[160,1000,30]].forEach(s=>star(s[0],s[1],s[2]));
+ return c;
+}
+function openCard(d){
+ const c=cardCanvas(d),dlg=document.getElementById('card'),img=document.getElementById('cardImg'),msg=document.getElementById('cardMsg');
+ img.src=c.toDataURL('image/png');msg.textContent='';
+ const mk=cb=>c.toBlob(b=>b?cb(new File([b],'thaw-result.png',{type:'image/png'})):0,'image/png');
+ document.getElementById('cardShare').onclick=()=>mk(async f=>{try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:d.text||''});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{const dl=window.claude&&claude.use?await claude.use('downloads'):null;if(dl){await dl.save({filename:'thaw-result.png',data:f});msg.textContent='Saved.';return}}catch(e){if(e&&e.code==='declined')return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='thaw-result.png';document.body.append(a);a.click();a.remove();msg.textContent='Saved. If nothing downloaded, press and hold the picture to save it.'}catch(e){msg.textContent='Press and hold the picture to save it.'}});
+ document.getElementById('cardX').onclick=()=>dlg.close();
+ dlg.showModal();
+}
+
+const cardData=()=>({title:G.mode==='daily'?'Daily word No. '+(G.day+1):G.mode==='duel'?'Duel':'Extra word',won:G.over==='won',used:G.used,max:G.max,pts:G.points||0,badge:G.badge?BADGES[G.badge][0]:'',seq:G.log.map(r=>r.t),text:'I scored '+(G.points||0)+' points on Thaw'});
+$('cardB').onclick=()=>openCard(cardData());
+
+
+const sndShow=()=>{$('sndB').setAttribute('aria-pressed',SFX.on);$('sndT').textContent=SFX.on?'Sound':'Muted';$('sndI').setAttribute('href',SFX.on?'#i-vol':'#i-mute')};
+$('sndB').onclick=()=>{SFX.toggle();sndShow()};sndShow();
+
+}
