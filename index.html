@@ -28,7 +28,7 @@ button{touch-action:manipulation}button:active:not(:disabled){transform:scale(.9
 #pips i.next{animation:pd .9s ease-in-out infinite}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 main{max-width:1160px;margin:auto;padding:0 max(4vw,16px) 40px;display:grid;gap:20px 40px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){main{grid-template-columns:minmax(0,6fr) minmax(0,5fr);max-width:1280px;align-items:center;min-height:calc(100vh - 150px)}#scale{margin-top:16px}#f{margin-top:0}#scene{max-height:62vh}#under #left{flex-basis:100%}#under button{flex:1;white-space:nowrap}}
+@media(min-width:900px){main{grid-template-columns:minmax(0,6fr) minmax(0,5fr);max-width:1280px;align-items:center;min-height:calc(100vh - 150px)}#f{margin-top:0}#scene{max-height:62vh}#under #left{flex-basis:100%}#under button{flex:1;white-space:nowrap}}
 #scene{display:block;width:100%;max-height:56vh}
 #say{font:500 clamp(26px,5vw,40px)/1.1 "Fredoka",Nunito,sans-serif;text-align:center;margin:0 0 14px;min-height:1.1em}
 form{display:flex;gap:8px}
@@ -212,7 +212,8 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 #flist button{min-height:34px;padding:0 12px;font-size:14px}
 
 #swap,#duelB,#friendsB{margin:8px 8px 0 0;vertical-align:top}@media(max-width:480px){#swap{width:100%;margin-right:0}#duelB,#friendsB{width:calc(50% - 4px);margin-left:0;justify-content:center}#friendsB{margin-right:0}}
-#scale{margin-top:14px}
+#scale{margin:0 0 12px}
+#social{margin-top:8px}
 /* Narrow phones: labels sit above their boxes and buttons get their own space. */
 #fAddF,#duelJoinF{flex-wrap:wrap;gap:0}#fAddF label,#duelJoinF label,#fAddF .row2,#duelJoinF .row2{flex:1 0 100%}
 @media(max-width:480px){#flist .fn{flex-basis:100%}}
@@ -247,6 +248,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <header><h1><svg viewBox="0 0 322 108" role="img" aria-label="Thaw"><g transform="translate(12 10)"><path class="lo" d="M8 20H64M36 20V82"/><path class="lo" d="M90 8V82M90 58C90 40 126 40 126 58V82"/><path class="lo" d="M152 62a20 20 0 1 0 40 0a20 20 0 1 0-40 0M192 42V82"/><path class="lo" d="M220 42L238 82L256 54L274 82L292 42"/><path class="lf" d="M8 20H64M36 20V82"/><path class="lf" d="M90 8V82M90 58C90 40 126 40 126 58V82"/><path class="lf" d="M152 62a20 20 0 1 0 40 0a20 20 0 1 0-40 0M192 42V82"/><path class="lf" d="M220 42L238 82L256 54L274 82L292 42"/></g></svg></h1><span id="day"></span><nav><button id="sndB" aria-label="Sound effects" aria-pressed="true"><svg class="ic"><use id="sndI" href="#i-vol"/></svg><span class="t" id="sndT">Sound</span></button><button id="helpB" aria-label="Rules"><svg class="ic"><use href="#i-help"/></svg><span class="t">Rules</span></button><button id="statB" aria-label="Leaderboard"><svg class="ic"><use href="#i-trophy"/></svg><span class="t">Leaderboard</span></button><button id="accB" aria-label="Account"><svg class="ic"><use href="#i-user"/></svg><span class="t" id="accT">Sign in</span></button></nav></header>
 <main>
 <section>
+<div id="scale"></div>
 <svg id="scene" viewBox="0 0 640 432" role="img" aria-label="An ice cube with the secret word frozen inside"></svg>
 <p id="say" aria-live="polite">Loading today’s word…</p>
 <p id="clue"></p>
@@ -259,12 +261,12 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <div id="timer" hidden><span id="tt">0:30</span><div class="bar" aria-hidden="true"><i id="tb"></i></div></div>
 <div id="under"><span id="left"></span><button id="clueB"><svg class="ic"><use href="#i-bulb"/></svg>Get a clue (costs 2)</button><button id="hint"><svg class="ic"><use href="#i-letter"/></svg>Get a letter (costs 2)</button></div>
 <p id="msg" role="status"></p>
-<button id="swap" hidden></button><button id="duelB"><svg class="ic"><use href="#i-duel"/></svg>Duel a friend</button><button id="friendsB"><svg class="ic"><use href="#i-user"/></svg>Friends<i id="fdot" hidden></i></button>
-<div id="scale"></div>
+<button id="swap" hidden></button>
 <div id="end" hidden><div id="badge" hidden><b id="badgeT"></b><span id="badgeP"></span></div><h2 id="endT"></h2><p id="endP"></p><p id="next" hidden></p><p id="duelRes" hidden></p><div><button class="main" id="seeB"><svg class="ic"><use href="#i-trophy"/></svg>See the leaderboard</button><button id="copy"><svg class="ic"><use href="#i-copy"/></svg><span id="copyT">Copy result</span></button><button id="cardB"><svg class="ic"><use href="#i-share"/></svg>Share card</button><button id="again">More words</button></div></div>
 <div id="tips"><p>Need a first question?</p></div>
 <div id="ideas" hidden><button id="ideasB" type="button" aria-expanded="false" aria-controls="ideasL">Need ideas?</button><div id="ideasL" hidden></div></div>
 <ol id="log"></ol>
+<div id="social"><button id="duelB"><svg class="ic"><use href="#i-duel"/></svg>Duel a friend</button><button id="friendsB"><svg class="ic"><use href="#i-user"/></svg>Friends<i id="fdot" hidden></i></button></div>
 </section>
 </main>
 <p id="foot"><a href="terms.html">Terms and refunds</a><a href="privacy.html">Privacy</a></p>
@@ -309,7 +311,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <button id="forgot" type="button" hidden>Forgot password?</button>
 <form id="np" hidden><input id="npw" type="password" required autocomplete="new-password" aria-label="New password" placeholder="New password"><button class="main" id="nps">Save password</button></form>
 <p id="emsg" role="status"></p>
-<div class="row2"><button data-x>Close</button></div></dialog>
+<div class="row2"><button data-x id="accX">Close</button></div></dialog>
 <dialog id="pick"><div id="pbox"><h2>Make it yours</h2><p>Pick an icon and a username. Friends and the leaderboard see both.</p>
 <div id="faces" role="radiogroup" aria-label="Profile icon"></div>
 <form id="pf"><input id="pn" maxlength="15" required autocomplete="nickname" aria-label="Username" placeholder="Username"><button class="main" id="ps">Save</button></form>
