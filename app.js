@@ -50,7 +50,7 @@ function realBackend(){
    const r=await sb.auth.signInWithOAuth(o);if(r.error)throw r.error;
   },
   // That Google account already has a Thaw account: sign in to it instead of linking.
-  resume(){if(!location.hash.includes('error_code=identity_already_exists'))return;history.replaceState(null,'',here);sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:here}})},
+  resume(){if(!/error_code=(identity_already_exists|email_exists)/.test(location.search+location.hash))return;history.replaceState(null,'',here);sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:here}})},
   signOut:()=>sb.auth.signOut(),
   onChange:f=>sb.auth.onAuthStateChange(e=>{if(e==='SIGNED_IN'||e==='SIGNED_OUT'||e==='USER_UPDATED')setTimeout(f)}),
  };
@@ -239,6 +239,17 @@ $('np').onsubmit=async e=>{e.preventDefault();const pw=$('npw').value;
  $('nps').disabled=false};
 $('nf').onsubmit=async e=>{e.preventDefault();const name=$('nick').value.trim();if(!name){$('nmsg').textContent='Type a nickname first.';return}
  $('post').disabled=true;try{const d=await B.call({action:'name',name},true);if(d.me)ME=d.me;$('nmsg').textContent=d.note?NOTES[d.note]||NOTES.failed:'Saved. Your daily scores show under this name.';board()}catch{$('nmsg').textContent=NOTES.offline}$('post').disabled=false};
+// Signed in without a name yet: ask for one, once per visit.
+let asked=false;
+function askName(){
+ if(asked||!ME?.email||ME.name||(G?.mode==='duel'&&!G.over))return;
+ if($('account').open){$('account').addEventListener('close',askName,{once:true});return}
+ asked=true;$('pmsg').textContent='';$('pick').showModal();
+}
+$('pf').onsubmit=async e=>{e.preventDefault();const name=$('pn').value.trim();if(!name){$('pmsg').textContent='Type a name first.';return}
+ $('ps').disabled=true;$('pmsg').textContent='Saving…';
+ try{const d=await B.call({action:'name',name},true);if(d.me)ME=d.me;if(d.note)$('pmsg').textContent=NOTES[d.note]||NOTES.failed;else $('pick').close()}catch{$('pmsg').textContent=NOTES.offline}
+ $('ps').disabled=false};
 $('tabDay').onclick=()=>{tab='day';board()};$('tabAll').onclick=()=>{tab='all';board()};
 $('copy').onclick=async()=>{const s=`Thaw ${G.mode==='daily'?'No. '+(G.day+1):G.mode==='duel'?'duel':'extra word'}: ${G.over==='won'?G.used:'X'}/${G.max} · ${G.points||0} pts${G.badge?` ${BADGES[G.badge][2]} ${BADGES[G.badge][0]}`:''}\n`+G.log.map(r=>r.t==='win'?'💧':r.t==='hint'?'💡':r.t==='time'?'⏰':T[r.t][3]).join('')+(window.THAW_BACKEND?'':'\n'+location.origin);
  try{await navigator.clipboard.writeText(s);$('copyT').textContent='Copied';setTimeout(()=>$('copyT').textContent='Copy result',1600)}catch{note(s)}};
@@ -362,6 +373,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)friendsLoa
 
 (async()=>{
  try{B=window.THAW_BACKEND||realBackend()}catch(e){console.error(e);$('say').textContent='Thaw isn’t connected yet';return}
+ // Google can send the player back with an error. Read it before anything tidies the address.
+ const back_=location.search+location.hash,failed=/[?#&]error=/.test(back_)&&!/error_code=(identity_already_exists|email_exists)/.test(back_);
+ if(failed)history.replaceState(null,'',location.pathname);
  B.resume?.();
  B.onRecovery?.(choosePassword);
  $('gbtn').onclick=async()=>{$('emsg').textContent='Opening Google…';try{await B.google()}catch(e){console.error(e);$('emsg').textContent='Google sign-in didn’t start. Try again.'}};
@@ -370,8 +384,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)friendsLoa
  {const m=/^#duel=([A-Za-z0-9]{6})$/.exec(location.hash);
   if(m){history.replaceState(null,'',location.pathname);const n=await send({action:'duel_join',code:m[1]},true);if(n)note(NOTES[n]||NOTES.failed);else if(G?.mode==='duel')dsave(G.duel.code)}
   else if(dget()){const n=await send({action:'duel_state',code:dget()});if(n==='noduel')dsave('');if(G?.mode==='duel'&&G.over)await send({action:'state'})}}
+ if(failed){account();$('emsg').textContent='Google sign-in didn’t finish, so you’re not signed in yet. Please try again later.'}else askName();
  // Signing in or out mid-question waits for that question to finish.
- B.onChange?.(async()=>{while(busy)await new Promise(r=>setTimeout(r,100));mode='daily';await load();friendsLoad()});
+ B.onChange?.(async()=>{while(busy)await new Promise(r=>setTimeout(r,100));mode='daily';await load();friendsLoad();askName()});
  // Payment takes a moment to reach us after Stripe sends the player back.
  if(location.hash==='#paid'){history.replaceState(null,'',location.pathname);for(let i=0;i<8&&!ME?.unlimited;i++){note('Thanks! Unlocking your words…');await new Promise(r=>setTimeout(r,2000));await load()}note(ME?.unlimited?'Unlimited words are on. Have fun!':'Your payment is still going through. Refresh in a minute.')}
 })();
