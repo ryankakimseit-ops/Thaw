@@ -210,11 +210,11 @@ function countdown(){
 setInterval(()=>{if(typeof G!=='undefined'&&G)countdown()},1000);
 function take(d){if(d.round){G=d.round;ME=d.me;pay=d.payments;mode=G.mode}return d.note}
 // Sends one action and redraws. Returns the server's note, if any.
-const lock=q=>{if(!q){draw();return}['go','clueB','hint','swap'].forEach(i=>{const e=$(i);if(e)e.disabled=true});const l=$('log');if(!l)return;const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b');li.className='row pend';s.textContent=q;b.textContent='thinking…';li.append(s,b);l.prepend(li);const t=$('tips');if(t)t.hidden=true;const i=$('ideas');if(i)i.hidden=true};
+const lock=q=>{if(!q){draw();return}['go','clueB','hint','swap'].forEach(i=>{const e=$(i);if(e)e.disabled=true});$('go').classList.add('wait');$('pips').children[G.used]?.classList.add('next');const l=$('log');if(!l)return;const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b');li.className='row pend';s.textContent=q;b.textContent='thinking…';li.append(s,b);l.prepend(li);const t=$('tips');if(t)t.hidden=true;const i=$('ideas');if(i)i.hidden=true};
 async function send(body,needUser){
  if(busy)return 'wait';busy=true;note('');lock(body.action==='ask'?body.text:'');let n;
  try{n=take(await B.call(body,needUser))}catch(e){console.error(e);n='offline'}
- busy=false;draw();return n;
+ busy=false;$('go').classList.remove('wait');draw();return n;
 }
 const turn=b=>({...b,id:G.mode==='extra'||G.mode==='duel'?G.id:undefined,day:G.day});
 async function ask(text){
@@ -256,6 +256,7 @@ function scores(){$('nmsg').textContent='';if(document.activeElement!==$('nick')
 $('startB').onclick=()=>{armed=true;tLast=Date.now();gate();tSave();tShow()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over&&G.mode!=='duel'&&armed){tSave();armed=false;gate()}});
 $('f').onsubmit=e=>{e.preventDefault();ask($('q').value)};
+addEventListener('touchstart',()=>{},{passive:true}); // lets iPhones show a button as pressed
 $('clueB').onclick=async()=>{SFX.hint();note(NOTES[await send(turn({action:'hint',kind:'clue'}),true)])};
 $('hint').onclick=async()=>{SFX.hint();note(NOTES[await send(turn({action:'hint',kind:'letter'}),true)])};
 $("again").onclick=()=>G?.mode==="duel"?duelOpen():extra();

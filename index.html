@@ -23,6 +23,9 @@ h2{font:500 28px/1.1 "Fredoka",Nunito,sans-serif;margin:0 0 8px}
 button{font:800 16px/1 Nunito,system-ui,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:12px;background:transparent;color:var(--ink);cursor:pointer}
 button.main{background:var(--ink);color:var(--bg)}
 button:disabled{opacity:.5;cursor:default}
+button{touch-action:manipulation}button:active:not(:disabled){transform:scale(.94)}
+#go.wait{position:relative;opacity:1;color:transparent}#go.wait::after{content:'•••';position:absolute;inset:0;display:grid;place-items:center;color:var(--bg);letter-spacing:2px;animation:pd .9s ease-in-out infinite}
+#pips i.next{animation:pd .9s ease-in-out infinite}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 main{max-width:1160px;margin:auto;padding:0 max(4vw,16px) 40px;display:grid;gap:20px 40px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){main{grid-template-columns:minmax(0,6fr) minmax(0,5fr);max-width:1280px;align-items:center;min-height:calc(100vh - 150px)}#scale{margin-top:16px}#f{margin-top:0}#scene{max-height:62vh}#under #left{flex-basis:100%}#under button{flex:1;white-space:nowrap}}
