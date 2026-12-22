@@ -59,10 +59,22 @@ function realBackend(){
 // Precision badges, rarest first. One per word: the rarest one earned.
 const ic=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const BADGES={D:['DEAD SHOT','Got the word on turn 1','🏆','trophy'],P:['PSYCHIC','Turn 1 guess was boiling','⚡','bolt'],S:['SHARPSHOOTER','Got the word on turn 2','🎯','target'],L:['DIALED IN','Got the word on turn 3','🔥','flame']};
+// Profile icons. The chosen one travels as one invisible marker in front of the name, so friends and the leaderboard get it too.
+const FACES=[
+ ['Ice cube','<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#2469b0"/><rect x="8" y="9" width="32" height="31" rx="9" fill="#cdeffa" stroke="#fff" stroke-width="2"/><path d="M13 20q-.5-6.500 7-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="18.5" cy="24" r="2.6" fill="#12324a"/><circle cx="29.5" cy="24" r="2.6" fill="#12324a"/><g fill="#ff9fb8" opacity=".8"><ellipse cx="13.5" cy="29" rx="3" ry="1.8"/><ellipse cx="34.5" cy="29" rx="3" ry="1.8"/></g><path d="M20.5 29q3.5 3.2 7 0" fill="none" stroke="#12324a" stroke-width="2" stroke-linecap="round"/></svg>'],
+ ['Penguin','<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#7fd0ea"/><ellipse cx="24" cy="27" rx="17" ry="18" fill="#1b3350"/><path d="M24 17c4-6 13-3 12 7-.7 9-6 15-12 15s-11.300-6-12-15c-1-10 8-13 12-7z" fill="#fff"/><circle cx="18.5" cy="24" r="2.6" fill="#12324a"/><circle cx="29.5" cy="24" r="2.6" fill="#12324a"/><g fill="#ff9fb8" opacity=".8"><ellipse cx="13.5" cy="30" rx="3" ry="1.8"/><ellipse cx="34.5" cy="30" rx="3" ry="1.8"/></g><path d="M20.500 29h7l-3.500 4.500z" fill="#ffab2e"/></svg>'],
+ ['Polar bear','<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#123c8c"/><circle cx="12" cy="14" r="6" fill="#fff"/><circle cx="36" cy="14" r="6" fill="#fff"/><circle cx="12" cy="14" r="2.600" fill="#ffc2d1"/><circle cx="36" cy="14" r="2.600" fill="#ffc2d1"/><ellipse cx="24" cy="27" rx="17" ry="15" fill="#fff"/><circle cx="18.5" cy="23" r="2.6" fill="#12324a"/><circle cx="29.5" cy="23" r="2.6" fill="#12324a"/><g fill="#ff9fb8" opacity=".8"><ellipse cx="13.5" cy="29" rx="3" ry="1.8"/><ellipse cx="34.5" cy="29" rx="3" ry="1.8"/></g><ellipse cx="24" cy="29" rx="3.200" ry="2.300" fill="#12324a"/><path d="M20.5 33q3.5 3.2 7 0" fill="none" stroke="#12324a" stroke-width="2" stroke-linecap="round"/></svg>'],
+ ['Snowman','<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#9ad7e0"/><circle cx="24" cy="29" r="15" fill="#fff"/><path d="M14 15h20v-3H30V5H18v7h-4z" fill="#1b3350"/><rect x="18" y="9" width="12" height="3" fill="#e8434a"/><circle cx="18.5" cy="25" r="2.6" fill="#12324a"/><circle cx="29.5" cy="25" r="2.6" fill="#12324a"/><path d="M23 28.500l11 2.500-11 2z" fill="#ff8a2a"/><path d="M20.5 36q3.5 3.2 7 0" fill="none" stroke="#12324a" stroke-width="2" stroke-linecap="round"/></svg>'],
+ ['Snowflake','<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#4f8fe0"/><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M24 5v38M7.500 14.500l33 19M40.500 14.500l-33 19M19 8l5 4 5-4M19 40l5-4 5 4"/></g><circle cx="24" cy="24" r="11" fill="#fff"/><circle cx="20" cy="22" r="2" fill="#12324a"/><circle cx="28" cy="22" r="2" fill="#12324a"/><path d="M20.5 27q3.5 3.2 7 0" fill="none" stroke="#12324a" stroke-width="2" stroke-linecap="round"/></svg>'],
+ ['Water drop','<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#e8f7fc"/><path d="M24 5C31 15 39 22 39 30a15 13.500 0 0 1-30 0C9 22 17 15 24 5z" fill="#4fb8e8"/><path d="M15 29q0-5 4-9" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><circle cx="18.5" cy="29" r="2.6" fill="#12324a"/><circle cx="29.5" cy="29" r="2.6" fill="#12324a"/><g fill="#ff9fb8" opacity=".8"><ellipse cx="13.5" cy="34" rx="3" ry="1.8"/><ellipse cx="34.5" cy="34" rx="3" ry="1.8"/></g><path d="M20.5 34q3.5 3.2 7 0" fill="none" stroke="#12324a" stroke-width="2" stroke-linecap="round"/></svg>'],
+ ['Popsicle','<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#ffc94d"/><rect x="20.500" y="33" width="7" height="12" rx="3" fill="#c98a4b"/><path d="M11 17a13 12 0 0 1 26 0v15q0 4-4 4H15q-4 0-4-4z" fill="#ff7aa2"/><path d="M16 18q0-6 6-8" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><circle cx="18.5" cy="22" r="2.6" fill="#12324a"/><circle cx="29.5" cy="22" r="2.6" fill="#12324a"/><path d="M20.5 27q3.5 3.2 7 0" fill="none" stroke="#12324a" stroke-width="2" stroke-linecap="round"/></svg>'],
+ ['Flame','<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#8a1c22"/><path d="M25 4c2 9 14 14 14 26a15 13.500 0 0 1-30 0c0-6 3-10 7-13 0 4 2 6 4 6-2-8 1-14 5-19z" fill="#ff8a2a"/><ellipse cx="24" cy="32" rx="11" ry="9.500" fill="#ffd84d"/><circle cx="18.5" cy="30" r="2.6" fill="#12324a"/><circle cx="29.5" cy="30" r="2.6" fill="#12324a"/><g fill="#ff9fb8" opacity=".8"><ellipse cx="13.5" cy="35" rx="3" ry="1.8"/><ellipse cx="34.5" cy="35" rx="3" ry="1.8"/></g><path d="M20.5 35q3.5 3.2 7 0" fill="none" stroke="#12324a" stroke-width="2" stroke-linecap="round"/></svg>'],
+];
+const who=s=>{s=s||'';const i=s.charCodeAt(0)-0xE000;return i>=0&&i<FACES.length?{i,n:s.slice(1)}:{i:-1,n:s}},nm=s=>who(s).n,mark=i=>i<0?'':String.fromCharCode(0xE000+i);
 // Medal, initial avatar and trophy for the leaderboard rows.
 function adorn(){[...$('board').children].forEach(li=>{const b=li.firstChild,n=+b.textContent,nm=li.children[1].textContent.replace(/ \(you\)$/,'')||'?';
  if(n<=3){b.className='m m'+n;if(n===1)b.innerHTML=ic('trophy')}
- const a=document.createElement('i');a.className='av';a.textContent=[...nm][0].toUpperCase();a.style.background=`hsl(${Math.abs([...nm].reduce((h,c)=>h*31+c.charCodeAt(0)|0,7))%360} 55% 42%)`;li.insertBefore(a,li.children[1])})}
+ const a=document.createElement('i');a.className='av';a.textContent=[...nm][0].toUpperCase();a.style.background=`hsl(${Math.abs([...nm].reduce((h,c)=>h*31+c.charCodeAt(0)|0,7))%360} 55% 42%)`;const f=FACES[li.dataset.face];if(f){a.innerHTML=f[1];a.style.background=''}li.insertBefore(a,li.children[1])})}
 const share=(k,s)=>s&&s.total?`${s[k]&&s[k]/s.total<.01?'Under 1':Math.round((s[k]||0)/s.total*100)}%`:'';
 function showBadge(k,s){const e=$('badge');e.hidden=!k;if(!k)return;e.className=k;$('badgeT').innerHTML=ic(BADGES[k][3])+BADGES[k][0];
  $('badgeP').textContent=BADGES[k][1]+(s?.total?`. ${share(k,s)} of players got this today (${s[k]||0} of ${s.total}).`:'.')}
@@ -190,17 +202,17 @@ async function go(action,msg){$(msg).textContent='One moment…';try{const d=awa
 function account(){
  const e=ME?.email;$('accH').textContent=e?'Your account':'Sign in';
  $('accP').textContent=e?`Signed in as ${e}. ${ME.unlimited?'You have unlimited words.':'You get one free word a day.'}`:'You can play without an account. Sign in to join the leaderboard, keep your streak on every device, or get unlimited words.';
- $('ef').hidden=!!e;$('np').hidden=true;$('forgot').hidden=!!e||!B.resetOn;$('gbtn').hidden=true;if(!e)B.googleOn?.().then(on=>$('gbtn').hidden=!on);$('out').hidden=!e;$('manage').hidden=!e||!ME.subscribed;$('emsg').textContent='';$('password').value='';$('account').showModal();
+ $('ef').hidden=!!e;$('np').hidden=true;$('forgot').hidden=!!e||!B.resetOn;$('gbtn').hidden=true;if(!e)B.googleOn?.().then(on=>$('gbtn').hidden=!on);$('out').hidden=!e;$('prof').hidden=!e;$('manage').hidden=!e||!ME.subscribed;$('emsg').textContent='';$('password').value='';$('account').showModal();
 }
 async function board(){
  const want=tab;$('tabDay').setAttribute('aria-pressed',tab==='day');$('tabAll').setAttribute('aria-pressed',tab==='all');
  $('nf').hidden=!ME?.email;$('joinB').hidden=!!ME?.email;$('bmsg').textContent='Loading scores…';$('board').replaceChildren();
  let rows;try{const d=await B.call({action:'board',tab});rows=d.rows;if(!rows)throw 0;badgeList(d.badges)}catch{$('bmsg').textContent=NOTES.offline;return}
  if(want!==tab)return;
- $('board').replaceChildren(...rows.map(r=>{const li=document.createElement('li');if(r.me)li.className='me';[['b',r.rank],['span',r.name+(r.me?' (you)':'')],['em',want==='day'?r.won?r.points+' pts · '+r.used+(r.used===1?' turn':' turns'):'Not solved':`${r.points} pts · ${r.solved} solved`]].forEach(([t,x])=>{const e=document.createElement(t);e.textContent=x;li.append(e)});return li}));adorn();
+ $('board').replaceChildren(...rows.map(r=>{const li=document.createElement('li');if(r.me)li.className='me';li.dataset.face=who(r.name).i;[['b',r.rank],['span',nm(r.name)+(r.me?' (you)':'')],['em',want==='day'?r.won?r.points+' pts · '+r.used+(r.used===1?' turn':' turns'):'Not solved':`${r.points} pts · ${r.solved} solved`]].forEach(([t,x])=>{const e=document.createElement(t);e.textContent=x;li.append(e)});return li}));adorn();
  $('bmsg').textContent=rows.length?want==='day'?'Most points wins. Fewer turns means more points.':'Total points from every daily word solved.':want==='day'?'No scores yet today. Finish the daily word to take first place.':'Nobody has solved a daily word yet.';
 }
-function scores(){$('nmsg').textContent='';if(document.activeElement!==$('nick'))$('nick').value=ME?.name||'';const s=ME?.stats||{played:0,won:0,streak:0,best:0};
+function scores(){$('nmsg').textContent='';if(document.activeElement!==$('nick'))$('nick').value=nm(ME?.name);const s=ME?.stats||{played:0,won:0,streak:0,best:0};
  $('sd').innerHTML=[['Played',s.played],['Win %',s.played?Math.round(s.won/s.played*100):0],['Streak',s.streak],['Best',s.best]].map((r,i)=>`<div><dt>${ic(['play','check','flame','star'][i])}${r[0]}</dt><dd>${Number(r[1])}</dd></div>`).join('');
  if(!$('stats').open)$('stats').showModal();board()}
 
@@ -230,7 +242,7 @@ $('forgot').onclick=async()=>{const email=$('email').value.trim();
  catch(x){console.error(x);$('emsg').textContent=x?.status===429?'Too many tries. Wait a few minutes and try again.':'That didn’t send. Try again.'}
  $('forgot').disabled=false};
 // Back from the reset email: ask for the new password.
-function choosePassword(){$('accH').textContent='Choose a new password';$('accP').textContent='';['ef','gbtn','forgot','out','manage'].forEach(i=>$(i).hidden=true);$('np').hidden=false;$('emsg').textContent='';$('npw').value='';if(!$('account').open)$('account').showModal()}
+function choosePassword(){$('accH').textContent='Choose a new password';$('accP').textContent='';['ef','gbtn','forgot','out','manage','prof'].forEach(i=>$(i).hidden=true);$('np').hidden=false;$('emsg').textContent='';$('npw').value='';if(!$('account').open)$('account').showModal()}
 $('np').onsubmit=async e=>{e.preventDefault();const pw=$('npw').value;
  if(pw.length<8){$('emsg').textContent='Use at least 8 characters for the password.';return}
  $('nps').disabled=true;$('emsg').textContent='Saving…';
@@ -238,17 +250,23 @@ $('np').onsubmit=async e=>{e.preventDefault();const pw=$('npw').value;
  catch(x){console.error(x);$('emsg').textContent=x?.code==='same_password'?'That’s your old password. Pick a new one.':x?.code==='weak_password'?'Pick a longer or less common password.':'That didn’t save. Open the link in the email again.'}
  $('nps').disabled=false};
 $('nf').onsubmit=async e=>{e.preventDefault();const name=$('nick').value.trim();if(!name){$('nmsg').textContent='Type a nickname first.';return}
- $('post').disabled=true;try{const d=await B.call({action:'name',name},true);if(d.me)ME=d.me;$('nmsg').textContent=d.note?NOTES[d.note]||NOTES.failed:'Saved. Your daily scores show under this name.';board()}catch{$('nmsg').textContent=NOTES.offline}$('post').disabled=false};
-// Signed in without a name yet: ask for one, once per visit.
-let asked=false;
-function askName(){
- if(asked||!ME?.email||ME.name||(G?.mode==='duel'&&!G.over))return;
- if($('account').open){$('account').addEventListener('close',askName,{once:true});return}
- asked=true;$('pmsg').textContent='';$('pick').showModal();
+ $('post').disabled=true;try{const d=await B.call({action:'name',name:mark(who(ME?.name).i)+name},true);if(d.me)ME=d.me;$('nmsg').textContent=d.note?NOTES[d.note]||NOTES.failed:'Saved. Your daily scores show under this name.';board()}catch{$('nmsg').textContent=NOTES.offline}$('post').disabled=false};
+// Signed in without an icon yet: show the profile page, once per visit.
+let asked=false,pickFace=0;
+function choose(i){pickFace=i;[...$('faces').children].forEach((b,j)=>b.setAttribute('aria-checked',j===i))}
+function profile(){
+ if(!$('faces').children.length)FACES.forEach(([label,svg],i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-label',label);b.innerHTML=svg;b.onclick=()=>choose(i);$('faces').append(b)});
+ const w=who(ME?.name);choose(w.i<0?0:w.i);$('pn').value=w.n;$('pmsg').textContent='';$('pick').showModal();
 }
-$('pf').onsubmit=async e=>{e.preventDefault();const name=$('pn').value.trim();if(!name){$('pmsg').textContent='Type a name first.';return}
+function askName(){
+ if(asked||!ME?.email||who(ME.name).i>=0||(G?.mode==='duel'&&!G.over))return;
+ if($('account').open){$('account').addEventListener('close',askName,{once:true});return}
+ asked=true;profile();
+}
+$('prof').onclick=()=>{$('account').close();asked=true;profile()};
+$('pf').onsubmit=async e=>{e.preventDefault();const name=$('pn').value.trim();if(!name){$('pmsg').textContent='Type a username first.';return}
  $('ps').disabled=true;$('pmsg').textContent='Saving…';
- try{const d=await B.call({action:'name',name},true);if(d.me)ME=d.me;if(d.note)$('pmsg').textContent=NOTES[d.note]||NOTES.failed;else $('pick').close()}catch{$('pmsg').textContent=NOTES.offline}
+ try{const d=await B.call({action:'name',name:mark(pickFace)+name},true);if(d.me)ME=d.me;if(d.note)$('pmsg').textContent=NOTES[d.note]||NOTES.failed;else $('pick').close()}catch{$('pmsg').textContent=NOTES.offline}
  $('ps').disabled=false};
 $('tabDay').onclick=()=>{tab='day';board()};$('tabAll').onclick=()=>{tab='all';board()};
 $('copy').onclick=async()=>{const s=`Thaw ${G.mode==='daily'?'No. '+(G.day+1):G.mode==='duel'?'duel':'extra word'}: ${G.over==='won'?G.used:'X'}/${G.max} · ${G.points||0} pts${G.badge?` ${BADGES[G.badge][2]} ${BADGES[G.badge][0]}`:''}\n`+G.log.map(r=>r.t==='win'?'💧':r.t==='hint'?'💡':r.t==='time'?'⏰':T[r.t][3]).join('')+(window.THAW_BACKEND?'':'\n'+location.origin);
@@ -266,14 +284,14 @@ function duelBar(){
  if(!d){duelSync();return}
  const o=d.opp;let t;
  if(!o)t=`Waiting for your friend · code ${d.code}`;
- else if(G.over)t=o.done?'':`You finished. Waiting for ${o.name}…`;
- else t=o.done?`${o.name} has finished. Beat their score!`:`Duel with ${o.name==='Your friend'?'your friend':o.name} · they’re on turn ${Math.min(o.used+1,G.max)} of ${G.max}`;
+ else if(G.over)t=o.done?'':`You finished. Waiting for ${nm(o.name)}…`;
+ else t=o.done?`${nm(o.name)} has finished. Beat their score!`:`Duel with ${o.name==='Your friend'?'your friend':nm(o.name)} · they’re on turn ${Math.min(o.used+1,G.max)} of ${G.max}`;
  $('duelT').textContent=t;$('duelInv').hidden=!!o;b.hidden=!t;duelSync();
 }
 // Under the end card: who won, once both players are done.
 function duelDraw(){
  const d=G?.duel,e=$('duelRes');e.hidden=!d;if(!d)return;
- const o=d.opp?.name||'Your friend';
+ const o=nm(d.opp?.name)||'Your friend';
  if(d.result){const s=d.scores;e.textContent=d.result==='win'?`You win! ${s.you} points to ${s.them}.`:d.result==='lose'?`${o} wins, ${s.them} points to ${s.you}.`:`It’s a draw, ${s.you} points each.`}
  else e.textContent=d.opp?`Waiting for ${o} to finish. This updates by itself.`:'Your friend hasn’t joined yet. Send them the invite.';
 }
@@ -336,7 +354,7 @@ function friendsDraw(){
  const out=!ME?.email;$('fOut').hidden=!out;$('fIn1').hidden=out;if(out||!FR)return;
  $('fcode').textContent=FR.code;const ul=$('flist');ul.textContent='';
  for(const f of FR.list){
-  const li=document.createElement('li'),n=document.createElement('span'),s=document.createElement('small');n.className='fn';n.textContent=f.name;
+  const li=document.createElement('li'),n=document.createElement('span'),s=document.createElement('small');n.className='fn';n.textContent=nm(f.name);if(FACES[who(f.name).i])n.insertAdjacentHTML('afterbegin',`<i class="pf">${FACES[who(f.name).i][1]}</i>`);
   s.textContent=f.status==='incoming'?'Wants to be friends':f.status==='outgoing'?'Request sent':f.invite?'Challenged you to a duel':f.sent?'Waiting for them to join':fRec(f.record);if(s.textContent)n.append(s);li.append(n);
   if(f.status==='incoming'){li.append(fBtn('Accept',()=>fact({action:'friend_accept',code:f.code}),true),fBtn('Decline',()=>fact({action:'friend_remove',code:f.code})))}
   else if(f.status==='outgoing')li.append(fBtn('Cancel',()=>fact({action:'friend_remove',code:f.code})));
@@ -352,11 +370,11 @@ async function fact(body){
 }
 async function fDuel(f){
  const n=await send({action:'duel_new',friend:f.code},true);if(n){$('fmsg').textContent=NOTES[n]||NOTES.failed;return}
- if(G?.duel)dsave(G.duel.code);$('friends').close();scrollTo(0,0);note(`Duel sent to ${f.name}. They’ll see it when they open Thaw. Start playing!`);friendsLoad();
+ if(G?.duel)dsave(G.duel.code);$('friends').close();scrollTo(0,0);note(`Duel sent to ${nm(f.name)}. They’ll see it when they open Thaw. Start playing!`);friendsLoad();
 }
 async function fJoin(f){
  const n=await send({action:'duel_join',code:f.invite},true);if(n){$('fmsg').textContent=NOTES[n]||NOTES.failed;friendsLoad().then(friendsDraw);return}
- if(G?.duel)dsave(G.duel.code);$('friends').close();scrollTo(0,0);note(`Duel with ${f.name}: go!`);friendsLoad();
+ if(G?.duel)dsave(G.duel.code);$('friends').close();scrollTo(0,0);note(`Duel with ${nm(f.name)}: go!`);friendsLoad();
 }
 async function friendsOpen(){
  fSure='';$('fmsg').textContent='';$('fIn').value='';if(!$('friends').open)$('friends').showModal();

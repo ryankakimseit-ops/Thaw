@@ -116,7 +116,7 @@ dt{font-size:13px;order:2}dl div{display:grid}dd{margin:0;font:500 32px/1.1 "Fre
 .rise{animation:ri 2.4s ease-out infinite}@keyframes ri{from{transform:translateY(20px);opacity:0}40%{opacity:.9}to{transform:translateY(-30px);opacity:0}}
 .flame{animation:fl .4s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:fill-box}@keyframes fl{to{transform:scaleY(1.18)}}
 }
-nav,.row2{display:flex;gap:8px;flex-wrap:wrap}nav{margin-left:auto}#day{margin-right:auto;padding-top:8px;font-weight:700}#account,#more{width:460px}#ef{margin:14px 0}#ef{display:flex;flex-wrap:wrap;gap:8px}#pf{display:flex;flex-wrap:wrap;gap:8px}#pf input{flex:1 1 100%}#pf button{flex:1}#ef[hidden]{display:none}#ef input{flex:1 1 100%}#ef button{flex:1}
+nav,.row2{display:flex;gap:8px;flex-wrap:wrap}nav{margin-left:auto}#day{margin-right:auto;padding-top:8px;font-weight:700}#account,#more{width:460px}#ef{margin:14px 0}#ef{display:flex;flex-wrap:wrap;gap:8px}#pick{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border-radius:0}#pick[open]{display:flex}#pbox{margin:auto;width:min(380px,100%);text-align:center}#pbox .row2{justify-content:center}#faces{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}#faces button{padding:3px;border:3px solid transparent;border-radius:18px;background:none;line-height:0}#faces button[aria-checked=true]{border-color:#ffc94d}#faces svg{width:100%;height:auto}#board .av svg{width:30px;height:30px}i.pf{display:inline-block;width:26px;height:26px;margin-right:8px;vertical-align:-7px;line-height:0}i.pf svg{width:100%;height:100%}#pf{display:flex;flex-wrap:wrap;gap:8px}#pf input{flex:1 1 100%}#pf button{flex:1}#ef[hidden]{display:none}#ef input{flex:1 1 100%}#ef button{flex:1}
 @media(max-width:480px){nav{gap:6px}#ef{flex-wrap:wrap}}
 h1{display:flex;align-items:center;gap:6px}h1 svg{height:44px;width:auto;display:block;overflow:visible}h1 .lo,h1 .lf{fill:none;stroke-linecap:round;stroke-linejoin:round}h1 .lo{stroke:#0d2a3a;stroke-width:30}h1 .lf{stroke:#eaf8ff;stroke-width:17}h1 small{font:700 14px Nunito,system-ui,sans-serif;margin-left:6px}h1::before{content:none}@media(max-width:480px){h1 svg{height:32px}}
 @media(prefers-reduced-motion:no-preference){
@@ -289,15 +289,16 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <button id="forgot" type="button" hidden>Forgot password?</button>
 <form id="np" hidden><input id="npw" type="password" required autocomplete="new-password" aria-label="New password" placeholder="New password"><button class="main" id="nps">Save password</button></form>
 <p id="emsg" role="status"></p>
-<div class="row2"><button id="manage">Manage subscription</button><button id="out">Sign out</button><button data-x>Close</button></div></dialog>
-<dialog id="pick"><h2>Pick your name</h2><p>This is what your friends and the leaderboard see.</p>
-<form id="pf"><input id="pn" maxlength="16" required autocomplete="nickname" aria-label="Your name" placeholder="Your name"><button class="main" id="ps">Save</button></form>
+<div class="row2"><button id="prof" hidden>Change name or icon</button><button id="manage">Manage subscription</button><button id="out">Sign out</button><button data-x>Close</button></div></dialog>
+<dialog id="pick"><div id="pbox"><h2>Make it yours</h2><p>Pick an icon and a username. Friends and the leaderboard see both.</p>
+<div id="faces" role="radiogroup" aria-label="Profile icon"></div>
+<form id="pf"><input id="pn" maxlength="15" required autocomplete="nickname" aria-label="Username" placeholder="Username"><button class="main" id="ps">Save</button></form>
 <p id="pmsg" role="status"></p>
-<div class="row2"><button data-x>Not now</button></div></dialog>
+<div class="row2"><button data-x>Not now</button></div></div></dialog>
 <dialog id="stats"><h2><svg class="ic"><use href="#i-trophy"/></svg> Leaderboard</h2>
 <div id="tabs"><button id="tabDay" aria-pressed="true">Today</button><button id="tabAll" aria-pressed="false">All time</button></div>
 <p id="bmsg" role="status"></p><ol id="board"></ol>
-<form id="nf"><input id="nick" maxlength="16" autocomplete="off" aria-label="Nickname for the leaderboard" placeholder="Pick a nickname"><button class="main" id="post">Save</button></form>
+<form id="nf"><input id="nick" maxlength="15" autocomplete="off" aria-label="Nickname for the leaderboard" placeholder="Pick a nickname"><button class="main" id="post">Save</button></form>
 <button id="joinB">Sign in to join the leaderboard</button>
 <p id="nmsg" role="status"></p>
 <h2>Today’s badges</h2><div id="bl"></div>
