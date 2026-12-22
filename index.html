@@ -3,6 +3,8 @@
 <title>Thaw: the daily word on ice</title>
 <meta name="description" content="A new secret word every day. Ask yes/no questions, get a temperature, and melt the ice before your 6 turns run out.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Thaw"><meta name="theme-color" content="#0f2035">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
 <style>
 :root{color-scheme:light;--day:#c4e8f2;--bg:var(--day);--ink:#0d2a3a}
@@ -204,6 +206,10 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 
 #swap,#duelB,#friendsB{margin:8px 8px 0 0;vertical-align:top}@media(max-width:480px){#swap{width:100%;margin-right:0}#duelB,#friendsB{width:calc(50% - 4px);margin-left:0;justify-content:center}#friendsB{margin-right:0}}
 #scale{margin-top:14px}
+/* Narrow phones: labels sit above their boxes and buttons get their own space. */
+#fAddF,#duelJoinF{flex-wrap:wrap;gap:0}#fAddF label,#duelJoinF label,#fAddF .row2,#duelJoinF .row2{flex:1 0 100%}
+@media(max-width:480px){#flist .fn{flex-basis:100%}}
+@media(max-width:360px){#under #clueB,#under #hint{flex:1 0 100%;font-size:14px}#duelB,#friendsB{font-size:13.5px;padding:0 6px;gap:5px;white-space:nowrap}#q{font-size:16px;padding:0 11px}}
 #gbtn{width:100%;margin-bottom:12px}#gbtn[hidden]{display:none}#forgot{margin-top:10px}#forgot[hidden],#ef[hidden],#np[hidden]{display:none}#np input{width:100%;margin-bottom:10px}
 </style>
 </head>
@@ -256,7 +262,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <p style="text-align:center;margin:8px 0 20px;font-size:13px"><a href="privacy.html" style="color:inherit">Privacy</a></p>
 <dialog id="card"><h2>Your result card</h2><div class="cw"><img id="cardImg" alt="Your Thaw result card" style="display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:12px"><i class="sheen" aria-hidden="true"></i></div><p id="cardMsg" role="status"></p><div><button class="main" id="cardShare"><svg class="ic"><use href="#i-share"/></svg>Share or save</button><button id="cardX">Close</button></div></dialog>
 <dialog id="help"><h2>Melt the ice, find the word</h2>
-<p>Everyone gets the same secret word, one a day. Ask yes/no questions like “Is it alive?” or just guess a word. You have 6 turns, and 30 seconds for each. The clock only starts when you tap Start. If the clock runs out, you lose that turn.</p>
+<p>Everyone gets the same secret word, a new one every day at 8 am Eastern. Ask yes/no questions like “Is it alive?” or just guess a word. You have 6 turns, and 30 seconds for each. The clock only starts when you tap Start. If the clock runs out, you lose that turn.</p>
 <p><b>Points:</b> solve it for 100, plus 50 for every turn you have left, plus up to 50 for speed (more seconds left on the clock). Solve it in 1 turn for a 150 bonus, in 2 for 50, in 3 for 25. Play on back-to-back days for a streak bonus: 10 for each day you have already kept it going, up to 70. Hints use up turns, so they cost points. Share your score with friends.</p>
 <p>You never get a plain yes or no, only a temperature. Boiling is a clear yes, warm is sort of, cold is a no, and freezing is way off. Each answer is only about your latest question, so the ice can melt and then freeze right back up.</p>
 <p>Questions about spelling don’t work. You always see the overall group for free, like a living thing, an object or a place. Stuck? “Get a clue” gives you a specific hint about the word, and “Get a letter” shows one letter. Each costs 2 turns.</p>
