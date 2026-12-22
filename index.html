@@ -2,6 +2,7 @@
 <html lang="en" data-mode="dark"><head><meta charset="utf-8">
 <title>Thaw: the daily word on ice</title>
 <meta name="description" content="A new secret word every day. Ask yes/no questions, get a temperature, and melt the ice before your 6 turns run out.">
+<meta property="og:title" content="Thaw: the daily word on ice"><meta property="og:description" content="A new secret word every day. Melt the ice before your 6 turns run out."><meta property="og:type" content="website"><meta property="og:url" content="https://thawgame.pages.dev/"><meta property="og:image" content="https://thawgame.pages.dev/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Thaw"><meta name="theme-color" content="#0f2035">
@@ -99,6 +100,8 @@ h2 .ic{vertical-align:-.12em}
 #scale span,.row b{background:var(--c);color:var(--k)}
 #scale span{padding:8px 0}
 #scene{margin-bottom:12px}
+#foot{display:flex;justify-content:center;gap:8px;margin:8px 0 20px;font-size:13px}#foot a{color:inherit;padding:11px 10px}
+#end #next{font-weight:800;font-variant-numeric:tabular-nums}
 ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 .row{display:flex;background:#fff;color:#0d2a3a;border-radius:12px;overflow:hidden;font-weight:700}
 .row span{flex:1;padding:11px 14px;overflow-wrap:anywhere}
@@ -254,12 +257,12 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <p id="msg" role="status"></p>
 <button id="swap" hidden></button><button id="duelB"><svg class="ic"><use href="#i-duel"/></svg>Duel a friend</button><button id="friendsB"><svg class="ic"><use href="#i-user"/></svg>Friends<i id="fdot" hidden></i></button>
 <div id="scale"></div>
-<div id="end" hidden><div id="badge" hidden><b id="badgeT"></b><span id="badgeP"></span></div><h2 id="endT"></h2><p id="endP"></p><p id="duelRes" hidden></p><div><button class="main" id="seeB"><svg class="ic"><use href="#i-trophy"/></svg>See the leaderboard</button><button id="copy"><svg class="ic"><use href="#i-copy"/></svg><span id="copyT">Copy result</span></button><button id="cardB"><svg class="ic"><use href="#i-share"/></svg>Share card</button><button id="again">More words</button></div></div>
+<div id="end" hidden><div id="badge" hidden><b id="badgeT"></b><span id="badgeP"></span></div><h2 id="endT"></h2><p id="endP"></p><p id="next" hidden></p><p id="duelRes" hidden></p><div><button class="main" id="seeB"><svg class="ic"><use href="#i-trophy"/></svg>See the leaderboard</button><button id="copy"><svg class="ic"><use href="#i-copy"/></svg><span id="copyT">Copy result</span></button><button id="cardB"><svg class="ic"><use href="#i-share"/></svg>Share card</button><button id="again">More words</button></div></div>
 <div id="tips"><p>Need a first question?</p></div>
 <ol id="log"></ol>
 </section>
 </main>
-<p style="text-align:center;margin:8px 0 20px;font-size:13px"><a href="privacy.html" style="color:inherit">Privacy</a></p>
+<p id="foot"><a href="terms.html">Terms and refunds</a><a href="privacy.html">Privacy</a></p>
 <dialog id="card"><h2>Your result card</h2><div class="cw"><img id="cardImg" alt="Your Thaw result card" style="display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:12px"><i class="sheen" aria-hidden="true"></i></div><p id="cardMsg" role="status"></p><div><button class="main" id="cardShare"><svg class="ic"><use href="#i-share"/></svg>Share or save</button><button id="cardX">Close</button></div></dialog>
 <dialog id="help"><h2>Melt the ice, find the word</h2>
 <p>Everyone gets the same secret word, a new one every day at 8 am Eastern. Ask yes/no questions like “Is it alive?” or just guess a word. You have 6 turns, and 30 seconds for each. The clock only starts when you tap Start. If the clock runs out, you lose that turn.</p>

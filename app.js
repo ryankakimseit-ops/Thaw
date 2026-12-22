@@ -132,7 +132,7 @@ function scene(){
  <rect x="84" y="288" width="472" height="14" rx="7" fill="#14222b"/>
  <ellipse cx="320" cy="289" rx="${205+m*12}" ry="${4+m*3}" fill="#6dc4e6"/>
  <g ${rxc}><g ${c===0&&!won?'class="shake"':''}><g ${melt}>
- ${won?'':`<path d="${body}" fill="url(#ice)"/><g clip-path="url(#cl)"><path d="M${R(470)} 0H640V300H${R(420)}Q${R(500)} 170 ${R(470)} 0Z" fill="#4fa9d1" opacity=".45"/><path d="M${L(134)} ${top+40}Q${L(130)} 160 ${L(134)} 220" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/></g>`}
+ ${won?`<path d="M140 290Q150 250 194 236C200 156 244 122 320 122S440 156 446 236Q490 250 500 290Z" fill="url(#ice)"/><path d="M222 214Q226 166 262 146" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/>`:`<path d="${body}" fill="url(#ice)"/><g clip-path="url(#cl)"><path d="M${R(470)} 0H640V300H${R(420)}Q${R(500)} 170 ${R(470)} 0Z" fill="#4fa9d1" opacity=".45"/><path d="M${L(134)} ${top+40}Q${L(130)} 160 ${L(134)} 220" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/></g>`}
  ${cheeks}<g fill="none" stroke="#0d2a3a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><g class="blink">${eye(268)}${eye(372)}</g>${brows}${mouth}</g>${sweat}${breath}
  ${[...w].map((ch,i)=>{const on=!!ch;return `<rect x="${x0+i*W+2}" y="212" width="${W-4}" height="54" rx="8" fill="${on?'#fff':'#0d2a3a'}" opacity="${on?1:.28}"/>${on?`<text x="${x0+i*W+W/2}" y="251" text-anchor="middle" font-weight="500" font-family="Fredoka,Nunito,sans-serif" font-size="${Math.min(34,W*.8)}" fill="#0d2a3a">${ch.toUpperCase()}</text>`:''}`}).join('')}
  </g></g></g>
@@ -184,11 +184,20 @@ function draw(){
  $('tips').hidden=!!G.log.length||over;timerSync();
  $('log').replaceChildren(...G.log.map(r=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b');li.className='row';s.textContent=r.q;
   const k=r.t==='hint'?['Hint','#0d2a3a','#fff','','bulb']:r.t==='win'?['Got it','#0d2a3a','#fff','','star']:r.t==='time'?['Out of time','#0d2a3a','#fff','','drop']:T[r.t];b.innerHTML=ic(k[4])+k[0];b.style.cssText=`--c:${k[1]};--k:${k[2]}`;li.append(s,b);return li}).reverse());
- $('end').hidden=!over;duelBar();
+ $('end').hidden=!over;duelBar();countdown();
  if(over){showBadge(G.badge,G.badges);$('endT').textContent=won?`It was ${word}`:`The word was ${word}`;
   $('endP').textContent=(won?`You melted it in ${G.used} of ${G.max} turns and scored ${G.points} points.`:'Out of turns this time.')+(G.mode==='daily'?' A new word freezes over at 8 am Eastern.':'');duelDraw();
   $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Play an extra word':'More words'}
 }
+// Time left until the next daily word, 8 am in New York.
+const toEight=()=>{const p={};for(const x of new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date()))p[x.type]=+x.value;return((8*3600-p.hour*3600-p.minute*60-p.second+86399)%86400+1)*1000};
+function countdown(){
+ const on=!!G?.over&&G.mode==='daily';$('next').hidden=!on;if(!on)return;
+ if(countdown.day!==G.day){countdown.day=G.day;countdown.at=Date.now()+toEight()}
+ const s=Math.ceil((countdown.at-Date.now())/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);
+ $('next').textContent=s<=0?'A new word is ready. Reload to play it.':`Next word in ${h?h+'h ':''}${h||m?m+'m ':''}${h?'':s%60+'s'}`.trim();
+}
+setInterval(()=>{if(typeof G!=='undefined'&&G)countdown()},1000);
 function take(d){if(d.round){G=d.round;ME=d.me;pay=d.payments;mode=G.mode}return d.note}
 // Sends one action and redraws. Returns the server's note, if any.
 const lock=q=>{if(!q){draw();return}['go','clueB','hint','swap'].forEach(i=>{const e=$(i);if(e)e.disabled=true});const l=$('log');if(!l)return;const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b');li.className='row pend';s.textContent=q;b.textContent='thinking…';li.append(s,b);l.prepend(li);const t=$('tips');if(t)t.hidden=true};
