@@ -1,4 +1,4 @@
-// Opening animation (same as the artifact): once a day, tap to skip. The clock stays paused while #intro exists.
+// Opening animation (same as the artifact): once a day, stays until it is tapped. The clock stays paused while #intro exists.
 (()=>{
 const load=k=>{try{return JSON.parse(localStorage.getItem('thaw-'+k))}catch{return null}},save=(k,v)=>{try{localStorage.setItem('thaw-'+k,JSON.stringify(v))}catch{}};
 function intro(force){
@@ -8,7 +8,7 @@ function intro(force){
  d.innerHTML='<svg class="ic" viewBox="0 0 200 170" aria-hidden="true"><ellipse cx="100" cy="158" rx="70" ry="8" fill="#000" opacity=".25"/><rect x="20" y="20" width="160" height="132" rx="26" fill="#bfe9f7"/><rect x="20" y="20" width="160" height="132" rx="26" fill="#8fd0ea" opacity=".45"/><rect x="34" y="34" width="9" height="62" rx="4.5" fill="#fff" opacity=".85"/><path class="gl" d="M120 24h42a18 18 0 0 1 18 18v90a18 18 0 0 1-18 18h-6z" fill="#fff" opacity=".35"/><g fill="#0d2a3a"><circle class="eye" cx="76" cy="84" r="8"/><circle class="eye" cx="124" cy="84" r="8"/></g><path d="M88 106q12 9 24 0" fill="none" stroke="#0d2a3a" stroke-width="5" stroke-linecap="round"/><ellipse cx="62" cy="104" rx="9" ry="5.5" fill="#f4a3a3" opacity=".7"/><ellipse cx="138" cy="104" rx="9" ry="5.5" fill="#f4a3a3" opacity=".7"/></svg><svg class="lg" viewBox="0 0 322 108" aria-hidden="true">'+document.querySelector('h1 svg').innerHTML+'</svg><p>Something is frozen in there.<br>Ask questions to thaw it.</p><small>Tap to play</small>';
  document.body.append(d);
  const close=()=>{if(d.classList.contains('out'))return;d.classList.add('out');setTimeout(()=>{d.remove();document.getElementById("q")?.focus?.()},520)};
- d.onclick=close;setTimeout(close,4200);
+ d.onclick=close;d.tabIndex=0;d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();close()}};d.focus({preventScroll:true});
 }
 document.querySelector('h1').onclick=()=>intro(true);
 intro();
