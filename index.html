@@ -106,8 +106,9 @@ ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 .row{display:flex;background:#fff;color:#0d2a3a;border-radius:12px;overflow:hidden;font-weight:700}
 .row span{flex:1;padding:11px 14px;overflow-wrap:anywhere}
 .row b{flex:none;width:92px;display:grid;place-items:center;font-weight:800;font-size:15px}
-#tips button{display:block;width:100%;text-align:left;margin-top:8px;min-height:48px}
-#tips p{margin:16px 0 0;font-weight:700}
+#tips button,#ideasL button{display:block;width:100%;text-align:left;margin-top:8px;min-height:48px}
+#tips p,#ideasL p{margin:16px 0 0;font-weight:700}
+#ideas{margin-top:12px;text-align:center}#ideasB{min-height:44px}#ideasL{text-align:left}
 #end{background:#fff;color:#0d2a3a;--ink:#0d2a3a;--bg:#fff;border-radius:16px;padding:20px;margin-top:14px}
 #end p{margin:0 0 14px}#end div{display:flex;gap:8px;flex-wrap:wrap}
 dialog{border:0;border-radius:18px;padding:24px;max-width:min(460px,calc(100vw - 32px));background:#fff;color:#0d2a3a;--ink:#0d2a3a;--bg:#fff}
@@ -259,6 +260,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <div id="scale"></div>
 <div id="end" hidden><div id="badge" hidden><b id="badgeT"></b><span id="badgeP"></span></div><h2 id="endT"></h2><p id="endP"></p><p id="next" hidden></p><p id="duelRes" hidden></p><div><button class="main" id="seeB"><svg class="ic"><use href="#i-trophy"/></svg>See the leaderboard</button><button id="copy"><svg class="ic"><use href="#i-copy"/></svg><span id="copyT">Copy result</span></button><button id="cardB"><svg class="ic"><use href="#i-share"/></svg>Share card</button><button id="again">More words</button></div></div>
 <div id="tips"><p>Need a first question?</p></div>
+<div id="ideas" hidden><button id="ideasB" type="button" aria-expanded="false" aria-controls="ideasL">Need ideas?</button><div id="ideasL" hidden></div></div>
 <ol id="log"></ol>
 </section>
 </main>

@@ -142,12 +142,22 @@ function scene(){
  if(c==null)delete document.body.dataset.t;else document.body.dataset.t=c;
  return{c,n,won};
 }
+// Suggestions for a player who is stuck mid-game. They are the same for every word, so they give nothing away,
+// and none of them is something the free category already answers.
+const IDEAS=['Is it found indoors?','Can you hold it in one hand?','Is it made of metal?','Does it make a noise?','Is it bigger than a toaster?','Is it usually found near water?','Is it soft?','Is it round?','Would you see one every day?','Is it heavier than a person?','Do people use it in the morning?','Does it come in many colors?'];
+const plain=s=>s.toLowerCase().replace(/[^a-z ]/g,'').trim();
+function ideas(){
+ const on=!!G&&!G.over&&armed&&!!G.log.length,open=$('ideasB').getAttribute('aria-expanded')==='true';
+ $('ideas').hidden=!on;$('ideasL').hidden=!open;if(!on||!open)return;
+ const asked=new Set(G.log.map(r=>plain(r.q))),p=document.createElement('p');p.textContent='Tap one to ask it. It uses a turn.';
+ $('ideasL').replaceChildren(p,...IDEAS.filter(q=>!asked.has(plain(q))).slice(0,3).map(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>{$('ideasB').setAttribute('aria-expanded','false');ideas();ask(q)};return b}));
+}
 // 30 seconds per question. The clock pauses while the judge is thinking and while the intro is showing. Running out costs the turn.
 const TURN_MS=30000;let dl=0,tTick=null,tLast=0,tKey='',tUsed=-1,expiring=false;
 // An open window also stops the clock, except in a duel, where stopping it would give one player free thinking time.
 // Nothing counts down until the player taps Start. Leaving the tab, or running out of time, asks for a new tap.
 let armed=false;
-function gate(){const need=!!G&&!G.over&&!armed;$('startB').hidden=!need;$('f').hidden=$('under').hidden=!G||!!G.over||need;if(need)$('tips').hidden=true;else if(G&&!G.over)$('tips').hidden=!!G.log.length}
+function gate(){const need=!!G&&!G.over&&!armed;$('startB').hidden=!need;$('f').hidden=$('under').hidden=!G||!!G.over||need;if(need)$('tips').hidden=true;else if(G&&!G.over)$('tips').hidden=!!G.log.length;ideas()}
 const tPaused=()=>!armed||busy||expiring||!!document.getElementById('intro')||G?.mode!=='duel'&&!!document.querySelector('dialog[open]');
 const tSave=()=>{try{localStorage.setItem('thaw.dl',JSON.stringify({k:tKey,u:tUsed,d:dl,r:Math.max(0,dl-Date.now()),s:armed}))}catch(e){}};
 function tShow(){const r=Math.max(0,dl-Date.now()),s=Math.ceil(r/1000);$('tt').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('tb').style.transform=`scaleX(${Math.min(1,r/TURN_MS)})`;$('timer').classList.toggle('low',s<=10)}
@@ -200,7 +210,7 @@ function countdown(){
 setInterval(()=>{if(typeof G!=='undefined'&&G)countdown()},1000);
 function take(d){if(d.round){G=d.round;ME=d.me;pay=d.payments;mode=G.mode}return d.note}
 // Sends one action and redraws. Returns the server's note, if any.
-const lock=q=>{if(!q){draw();return}['go','clueB','hint','swap'].forEach(i=>{const e=$(i);if(e)e.disabled=true});const l=$('log');if(!l)return;const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b');li.className='row pend';s.textContent=q;b.textContent='thinking…';li.append(s,b);l.prepend(li);const t=$('tips');if(t)t.hidden=true};
+const lock=q=>{if(!q){draw();return}['go','clueB','hint','swap'].forEach(i=>{const e=$(i);if(e)e.disabled=true});const l=$('log');if(!l)return;const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b');li.className='row pend';s.textContent=q;b.textContent='thinking…';li.append(s,b);l.prepend(li);const t=$('tips');if(t)t.hidden=true;const i=$('ideas');if(i)i.hidden=true};
 async function send(body,needUser){
  if(busy)return 'wait';busy=true;note('');lock(body.action==='ask'?body.text:'');let n;
  try{n=take(await B.call(body,needUser))}catch(e){console.error(e);n='offline'}
@@ -326,6 +336,8 @@ $('copy').onclick=async()=>{const s=`Thaw ${G.mode==='daily'?'No. '+(G.day+1):G.
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('scale').innerHTML=T.map(t=>`<span style="--c:${t[1]};--k:${t[2]}">${ic(t[4])}${t[0]}</span>`).join('');
 ['Is it bigger than a toaster?','Would you see one every day?','Is it soft?'].forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);$('tips').append(b)});
+
+$('ideasB').onclick=()=>{$('ideasB').setAttribute('aria-expanded',String($('ideasB').getAttribute('aria-expanded')!=='true'));ideas()};
 
 // Duels: the same word for two players. The server picks it, so there is nothing to type but a friend's code.
 const DK='thaw.duel',dsave=c=>{try{localStorage.setItem(DK,c||'')}catch(e){}},dget=()=>{try{return localStorage.getItem(DK)||''}catch(e){return''}};
