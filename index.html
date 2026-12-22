@@ -116,7 +116,7 @@ dt{font-size:13px;order:2}dl div{display:grid}dd{margin:0;font:500 32px/1.1 "Fre
 .rise{animation:ri 2.4s ease-out infinite}@keyframes ri{from{transform:translateY(20px);opacity:0}40%{opacity:.9}to{transform:translateY(-30px);opacity:0}}
 .flame{animation:fl .4s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:fill-box}@keyframes fl{to{transform:scaleY(1.18)}}
 }
-nav,.row2{display:flex;gap:8px;flex-wrap:wrap}nav{margin-left:auto}#day{margin-right:auto;padding-top:8px;font-weight:700}#account,#more{width:460px}#ef{margin:14px 0}#ef{display:flex;flex-wrap:wrap;gap:8px}#pick{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border-radius:0}#pick[open]{display:flex}#pbox{margin:auto;width:min(380px,100%);text-align:center}#pbox .row2{justify-content:center}#faces{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}#faces button{padding:3px;border:3px solid transparent;border-radius:18px;background:none;line-height:0}#faces button[aria-checked=true]{border-color:#ffc94d}#faces svg{width:100%;height:auto}#board .av svg{width:30px;height:30px}i.pf{display:inline-block;width:26px;height:26px;margin-right:8px;vertical-align:-7px;line-height:0}i.pf svg{width:100%;height:100%}#pf{display:flex;flex-wrap:wrap;gap:8px}#pf input{flex:1 1 100%}#pf button{flex:1}#ef[hidden]{display:none}#ef input{flex:1 1 100%}#ef button{flex:1}
+nav,.row2{display:flex;gap:8px;flex-wrap:wrap}nav{margin-left:auto}#day{margin-right:auto;padding-top:8px;font-weight:700}#account,#more{width:460px}#ef{margin:14px 0}#ef{display:flex;flex-wrap:wrap;gap:8px}#pick{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border-radius:0}#pick[open]{display:flex}#pbox{margin:auto;width:min(380px,100%);text-align:center}#pbox .row2{justify-content:center}#faces{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}#faces button{padding:3px;border:3px solid transparent;border-radius:18px;background:none;line-height:0}#faces button[aria-checked=true]{border-color:#ffc94d}#faces svg{width:100%;height:auto}#board .av svg{width:30px;height:30px}i.pf{display:inline-block;width:26px;height:26px;margin-right:8px;vertical-align:-7px;line-height:0}i.pf svg{width:100%;height:100%}#startB{width:100%;font-size:19px;padding:16px}#startB[hidden]{display:none}#me{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border-radius:0}#me[open]{display:flex}#mbox{margin:auto;width:min(420px,100%);text-align:center}#mbox .row2{justify-content:center}#mface svg{width:112px;height:112px}#mname{margin:8px 0 0;overflow-wrap:anywhere}#memail{margin:2px 0;opacity:.75;overflow-wrap:anywhere}#mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}#mstats div{background:#e4f3f8;border-radius:12px;padding:10px 4px}html[data-mode=dark] #mstats div{background:#183550}#mstats dd{margin:0;font:600 24px/1.1 Fredoka,Nunito,sans-serif}#mstats dt{font-size:12px;font-weight:700}#mcode{font-weight:700}#pf{display:flex;flex-wrap:wrap;gap:8px}#pf input{flex:1 1 100%}#pf button{flex:1}#ef[hidden]{display:none}#ef input{flex:1 1 100%}#ef button{flex:1}
 @media(max-width:480px){nav{gap:6px}#ef{flex-wrap:wrap}}
 h1{display:flex;align-items:center;gap:6px}h1 svg{height:44px;width:auto;display:block;overflow:visible}h1 .lo,h1 .lf{fill:none;stroke-linecap:round;stroke-linejoin:round}h1 .lo{stroke:#0d2a3a;stroke-width:30}h1 .lf{stroke:#eaf8ff;stroke-width:17}h1 small{font:700 14px Nunito,system-ui,sans-serif;margin-left:6px}h1::before{content:none}@media(max-width:480px){h1 svg{height:32px}}
 @media(prefers-reduced-motion:no-preference){
@@ -240,6 +240,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <p id="duelbar" hidden><span id="duelT"></span><button id="duelInv" type="button">Invite</button></p>
 </section>
 <section>
+<button class="main" id="startB" type="button" hidden>Tap to start the clock</button>
 <form id="f"><input id="q" autocomplete="off" maxlength="120" aria-label="Your question or guess" placeholder="Ask a question or guess"><button class="main" id="go">Ask</button></form>
 <div id="pips" aria-hidden="true"></div>
 <div id="timer" hidden><span id="tt">0:30</span><div class="bar" aria-hidden="true"><i id="tb"></i></div></div>
@@ -254,7 +255,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 </main>
 <dialog id="card"><h2>Your result card</h2><div class="cw"><img id="cardImg" alt="Your Thaw result card" style="display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:12px"><i class="sheen" aria-hidden="true"></i></div><p id="cardMsg" role="status"></p><div><button class="main" id="cardShare"><svg class="ic"><use href="#i-share"/></svg>Share or save</button><button id="cardX">Close</button></div></dialog>
 <dialog id="help"><h2>Melt the ice, find the word</h2>
-<p>Everyone gets the same secret word, one a day. Ask yes/no questions like “Is it alive?” or just guess a word. You have 6 turns, and 30 seconds for each. If the clock runs out, you lose that turn.</p>
+<p>Everyone gets the same secret word, one a day. Ask yes/no questions like “Is it alive?” or just guess a word. You have 6 turns, and 30 seconds for each. The clock only starts when you tap Start. If the clock runs out, you lose that turn.</p>
 <p><b>Points:</b> solve it for 100, plus 50 for every turn you have left, plus up to 50 for speed (more seconds left on the clock). Solve it in 1 turn for a 150 bonus, in 2 for 50, in 3 for 25. Play on back-to-back days for a streak bonus: 10 for each day you have already kept it going, up to 70. Hints use up turns, so they cost points. Share your score with friends.</p>
 <p>You never get a plain yes or no, only a temperature. Boiling is a clear yes, warm is sort of, cold is a no, and freezing is way off. Each answer is only about your latest question, so the ice can melt and then freeze right back up.</p>
 <p>Questions about spelling don’t work. You always see the overall group for free, like a living thing, an object or a place. Stuck? “Get a clue” gives you a specific hint about the word, and “Get a letter” shows one letter. Each costs 2 turns.</p>
@@ -289,12 +290,16 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <button id="forgot" type="button" hidden>Forgot password?</button>
 <form id="np" hidden><input id="npw" type="password" required autocomplete="new-password" aria-label="New password" placeholder="New password"><button class="main" id="nps">Save password</button></form>
 <p id="emsg" role="status"></p>
-<div class="row2"><button id="prof" hidden>Change name or icon</button><button id="manage">Manage subscription</button><button id="out">Sign out</button><button data-x>Close</button></div></dialog>
+<div class="row2"><button data-x>Close</button></div></dialog>
 <dialog id="pick"><div id="pbox"><h2>Make it yours</h2><p>Pick an icon and a username. Friends and the leaderboard see both.</p>
 <div id="faces" role="radiogroup" aria-label="Profile icon"></div>
 <form id="pf"><input id="pn" maxlength="15" required autocomplete="nickname" aria-label="Username" placeholder="Username"><button class="main" id="ps">Save</button></form>
 <p id="pmsg" role="status"></p>
 <div class="row2"><button data-x>Not now</button></div></div></dialog>
+<dialog id="me"><div id="mbox"><div id="mface" aria-hidden="true"></div><h2 id="mname"></h2><p id="memail"></p>
+<dl id="mstats"></dl>
+<p id="mcode"></p><p id="mplan" role="status"></p>
+<div class="row2"><button class="main" data-x>Back to the game</button><button id="mfr">Friends</button><button id="prof">Change name or icon</button><button id="manage" hidden>Manage subscription</button><button id="out">Sign out</button></div></div></dialog>
 <dialog id="stats"><h2><svg class="ic"><use href="#i-trophy"/></svg> Leaderboard</h2>
 <div id="tabs"><button id="tabDay" aria-pressed="true">Today</button><button id="tabAll" aria-pressed="false">All time</button></div>
 <p id="bmsg" role="status"></p><ol id="board"></ol>

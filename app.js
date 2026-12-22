@@ -28,9 +28,13 @@ function realBackend(){
   async signUp(email,password){
    const s=await session(),u=s?.user,ok=r=>{if(r.error)throw r.error;return r.data};
    if(u&&(u.is_anonymous||u.email===email.toLowerCase())){
-    if(u.is_anonymous)ok(await sb.auth.updateUser({email}));
+    if(u.is_anonymous){
+     const d=ok(await sb.auth.updateUser({email},{emailRedirectTo:here}));
+     // The server wants the address confirmed first: the password is chosen after the link is clicked.
+     if(d.user?.email!==email.toLowerCase()){try{localStorage.setItem('thaw.setpw',email.toLowerCase())}catch(e){}return 'confirm'}
+    }
     ok(await sb.auth.updateUser({password}));ok(await sb.auth.refreshSession());
-   }else if(!ok(await sb.auth.signUp({email,password})).session)throw new Error('no session');
+   }else if(!ok(await sb.auth.signUp({email,password,options:{emailRedirectTo:here}})).session)return 'confirm';
   },
   async signIn(email,password){const r=await sb.auth.signInWithPassword({email,password});if(r.error)throw r.error},
   // Forgot password: Supabase emails a link that brings the player back here to choose a new one.
@@ -137,16 +141,21 @@ function scene(){
 // 30 seconds per question. The clock pauses while the judge is thinking and while the intro is showing. Running out costs the turn.
 const TURN_MS=30000;let dl=0,tTick=null,tLast=0,tKey='',tUsed=-1,expiring=false;
 // An open window also stops the clock, except in a duel, where stopping it would give one player free thinking time.
-const tPaused=()=>busy||expiring||!!document.getElementById('intro')||G?.mode!=='duel'&&!!document.querySelector('dialog[open]');
-const tSave=()=>{try{localStorage.setItem('thaw.dl',JSON.stringify({k:tKey,u:tUsed,d:dl}))}catch(e){}};
+// Nothing counts down until the player taps Start. Leaving the tab, or running out of time, asks for a new tap.
+let armed=false;
+function gate(){const need=!!G&&!G.over&&!armed;$('startB').hidden=!need;$('f').hidden=$('under').hidden=!G||!!G.over||need;if(need)$('tips').hidden=true;else if(G&&!G.over)$('tips').hidden=!!G.log.length}
+const tPaused=()=>!armed||busy||expiring||!!document.getElementById('intro')||G?.mode!=='duel'&&!!document.querySelector('dialog[open]');
+const tSave=()=>{try{localStorage.setItem('thaw.dl',JSON.stringify({k:tKey,u:tUsed,d:dl,r:Math.max(0,dl-Date.now()),s:armed}))}catch(e){}};
 function tShow(){const r=Math.max(0,dl-Date.now()),s=Math.ceil(r/1000);$('tt').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('tb').style.transform=`scaleX(${Math.min(1,r/TURN_MS)})`;$('timer').classList.toggle('low',s<=10)}
 function timerSync(){
- if(!G||G.over){$('timer').hidden=true;return}
+ if(!G||G.over){$('timer').hidden=true;gate();return}
  $('timer').hidden=false;
  const key=G.mode+':'+(G.id||G.day),u=G.used;
- if(key!==tKey||u!==tUsed){tKey=key;tUsed=u;let d=0;try{const s=JSON.parse(localStorage.getItem('thaw.dl')||'null');if(s&&s.k===key&&s.u===u)d=s.d}catch(e){}dl=d||Date.now()+TURN_MS;tSave()}
+ if(key!==tKey||u!==tUsed){tKey=key;tUsed=u;let d=0;try{const s=JSON.parse(localStorage.getItem('thaw.dl')||'null');if(s&&s.k===key&&s.u===u){
+    // Solo: keep the time that was left. A duel's clock keeps running once started, so reloading buys no thinking time.
+    if(G.mode!=='duel'&&s.r!=null)d=Date.now()+Math.max(1,s.r);else{d=s.d;if(G.mode==='duel'&&s.s)armed=true}}}catch(e){}dl=d||Date.now()+TURN_MS;tSave()}
  if(!tTick){tLast=Date.now();tTick=setInterval(tick,250)}
- tShow();
+ tShow();gate();
 }
 async function tick(){
  const now=Date.now(),dt=now-tLast;tLast=now;
@@ -155,7 +164,7 @@ async function tick(){
  tShow();{const sl=Math.ceil((dl-now)/1000);if(sl>0&&sl<=5){if(tick.s!==sl){tick.s=sl;SFX.tick()}}else tick.s=0}
  if(dl<=now)await timeUp();
 }
-async function timeUp(){expiring=true;const before=G.used;try{const n=await send(turn({action:'pass'}),true);if(G.used===before){dl=Date.now()+5000;tSave();note(NOTES[n]||NOTES.offline)}else{SFX.buzz();note('Time’s up! That cost you a turn.')}}finally{expiring=false}}
+async function timeUp(){expiring=true;const before=G.used;try{const n=await send(turn({action:'pass'}),true);if(G.used===before){dl=Date.now()+5000;tSave();note(NOTES[n]||NOTES.offline)}else{SFX.buzz();note('Time’s up! That cost you a turn.');if(G.mode!=='duel'){armed=false;gate()}}}finally{expiring=false}}
 function draw(){
  $('accT').textContent=ME?.email?'Account':'Sign in';
  if(!G)return;
@@ -200,6 +209,7 @@ const back=async()=>{note(NOTES[await send({action:'state'})])};
 function offer(){$('moreP').textContent=pay?ME?.email?'':'You’ll need to sign in first, so your subscription works on every device.':NOTES.closed;$('buy').hidden=!pay;$('buy').textContent=ME?.email?'Subscribe':'Sign in first';if(!$('more').open)$('more').showModal()}
 async function go(action,msg){$(msg).textContent='One moment…';try{const d=await B.call({action},true);if(d.url?.startsWith('https://')){location.href=d.url;return}$(msg).textContent=NOTES[d.note]||NOTES.failed}catch{$(msg).textContent=NOTES.offline}}
 function account(){
+ if(ME?.email)return profilePage();
  const e=ME?.email;$('accH').textContent=e?'Your account':'Sign in';
  $('accP').textContent=e?`Signed in as ${e}. ${ME.unlimited?'You have unlimited words.':'You get one free word a day.'}`:'You can play without an account. Sign in to join the leaderboard, keep your streak on every device, or get unlimited words.';
  $('ef').hidden=!!e;$('np').hidden=true;$('forgot').hidden=!!e||!B.resetOn;$('gbtn').hidden=true;if(!e)B.googleOn?.().then(on=>$('gbtn').hidden=!on);$('out').hidden=!e;$('prof').hidden=!e;$('manage').hidden=!e||!ME.subscribed;$('emsg').textContent='';$('password').value='';$('account').showModal();
@@ -216,6 +226,8 @@ function scores(){$('nmsg').textContent='';if(document.activeElement!==$('nick')
  $('sd').innerHTML=[['Played',s.played],['Win %',s.played?Math.round(s.won/s.played*100):0],['Streak',s.streak],['Best',s.best]].map((r,i)=>`<div><dt>${ic(['play','check','flame','star'][i])}${r[0]}</dt><dd>${Number(r[1])}</dd></div>`).join('');
  if(!$('stats').open)$('stats').showModal();board()}
 
+$('startB').onclick=()=>{armed=true;tLast=Date.now();gate();tSave();tShow()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over&&G.mode!=='duel'&&armed){tSave();armed=false;gate()}});
 $('f').onsubmit=e=>{e.preventDefault();ask($('q').value)};
 $('clueB').onclick=async()=>{SFX.hint();note(NOTES[await send(turn({action:'hint',kind:'clue'}),true)])};
 $('hint').onclick=async()=>{SFX.hint();note(NOTES[await send(turn({action:'hint',kind:'letter'}),true)])};
@@ -226,14 +238,16 @@ $('helpB').onclick=()=>$('help').showModal();
 $('accB').onclick=account;
 $('joinB').onclick=()=>{$('stats').close();account()};
 $('buy').onclick=()=>{if(ME?.email)go('checkout','moreP');else{$('more').close();account()}};
-$('manage').onclick=()=>go('portal','emsg');
-$('out').onclick=async()=>{await B.signOut();$('account').close()};
+$('manage').onclick=()=>go('portal','mplan');
+$('out').onclick=async()=>{await B.signOut();$('me').close()};
 $('ef').onsubmit=async e=>{e.preventDefault();const make=e.submitter?.id==='create',email=$('email').value.trim(),pw=$('password').value;
  if(make&&pw.length<8){$('emsg').textContent='Use at least 8 characters for the password.';return}
  $('send').disabled=$('create').disabled=true;$('emsg').textContent=make?'Creating your account…':'Signing in…';
  let late;const limit=new Promise((_,no)=>late=setTimeout(()=>no({code:'stuck'}),15000)); // never leave the form waiting
- try{await Promise.race([make?B.signUp(email,pw):B.signIn(email,pw),limit]);$('password').value='';$('account').close()}
- catch(x){console.error(x);const c=x?.code;$('emsg').textContent=c==='stuck'||x?.name==='AuthRetryableFetchError'?'The sign-in server didn’t answer. Reload the page, then press Sign in.':x?.status===429?'Too many tries. Wait a few minutes and try again.':c==='email_exists'||c==='user_already_exists'?'That email already has an account. Press Sign in.':c==='invalid_credentials'?'Wrong email or password. New here? Press Create account.':c==='weak_password'?'Pick a longer or less common password.':'That didn’t work. Check the email and try again.'}
+ fresh(true);
+ try{const r=await Promise.race([make?B.signUp(email,pw):B.signIn(email,pw),limit]);$('password').value='';
+  if(r==='confirm')$('emsg').textContent='Check your email (and spam folder) and tap the link to confirm your address.';else $('account').close()}
+ catch(x){console.error(x);const c=x?.code;$('emsg').textContent=c==='stuck'||x?.name==='AuthRetryableFetchError'?'The sign-in server didn’t answer. Reload the page, then press Sign in.':x?.status===429?'Too many tries. Wait a few minutes and try again.':c==='email_exists'||c==='user_already_exists'?'That email already has an account. Press Sign in.':c==='email_not_confirmed'?'Confirm your email first: tap the link we sent you.':c==='invalid_credentials'?'Wrong email or password. New here? Press Create account.':c==='weak_password'?'Pick a longer or less common password.':'That didn’t work. Check the email and try again.'}
  clearTimeout(late);$('send').disabled=$('create').disabled=false};
 $('forgot').onclick=async()=>{const email=$('email').value.trim();
  if(!email||!$('email').checkValidity()){$('emsg').textContent='Type your email above, then press Forgot password.';return}
@@ -242,7 +256,7 @@ $('forgot').onclick=async()=>{const email=$('email').value.trim();
  catch(x){console.error(x);$('emsg').textContent=x?.status===429?'Too many tries. Wait a few minutes and try again.':'That didn’t send. Try again.'}
  $('forgot').disabled=false};
 // Back from the reset email: ask for the new password.
-function choosePassword(){$('accH').textContent='Choose a new password';$('accP').textContent='';['ef','gbtn','forgot','out','manage','prof'].forEach(i=>$(i).hidden=true);$('np').hidden=false;$('emsg').textContent='';$('npw').value='';if(!$('account').open)$('account').showModal()}
+function choosePassword(title){$('accH').textContent=typeof title==='string'?title:'Choose a new password';$('accP').textContent='';['ef','gbtn','forgot'].forEach(i=>$(i).hidden=true);$('np').hidden=false;$('emsg').textContent='';$('npw').value='';if(!$('account').open)$('account').showModal()}
 $('np').onsubmit=async e=>{e.preventDefault();const pw=$('npw').value;
  if(pw.length<8){$('emsg').textContent='Use at least 8 characters for the password.';return}
  $('nps').disabled=true;$('emsg').textContent='Saving…';
@@ -263,11 +277,32 @@ function askName(){
  if($('account').open){$('account').addEventListener('close',askName,{once:true});return}
  asked=true;profile();
 }
-$('prof').onclick=()=>{$('account').close();asked=true;profile()};
+$('prof').onclick=()=>{$('me').close();asked=true;profile();$('pick').addEventListener('close',profilePage,{once:true})};
 $('pf').onsubmit=async e=>{e.preventDefault();const name=$('pn').value.trim();if(!name){$('pmsg').textContent='Type a username first.';return}
  $('ps').disabled=true;$('pmsg').textContent='Saving…';
  try{const d=await B.call({action:'name',name:mark(pickFace)+name},true);if(d.me)ME=d.me;if(d.note)$('pmsg').textContent=NOTES[d.note]||NOTES.failed;else $('pick').close()}catch{$('pmsg').textContent=NOTES.offline}
  $('ps').disabled=false};
+function profileDraw(){
+ const w=who(ME?.name),f=FACES[w.i],s=ME?.stats||{},fr=FR?.list?.filter(x=>x.status==='friends');
+ $('mface').innerHTML=f?f[1]:FACES[0][1];$('mname').textContent=w.n||'No username yet';$('memail').textContent=ME?.email||'';
+ const duels=fr?fr.reduce((n,x)=>n+(x.record?.won||0),0):'–';
+ $('mstats').replaceChildren(...[['Friends',fr?fr.length:'–'],['Words played',s.played||0],['Solved',s.played?Math.round((s.won||0)/s.played*100)+'%':'–'],['Streak',s.streak||0],['Best streak',s.best||0],['Duel wins',duels]].map(([k,v])=>{const d=document.createElement('div'),a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;d.append(b,a);return d}));
+ $('mcode').textContent=FR?.code?`Your friend code: ${FR.code}`:'';
+ $('mplan').textContent=ME?.unlimited?'Plan: unlimited words':'Plan: free, one word a day';
+ $('out').hidden=false;$('prof').hidden=false;$('manage').hidden=!ME?.subscribed;
+}
+async function profilePage(){
+ if(!ME?.email)return;profileDraw();if(!$('me').open)$('me').showModal();await friendsLoad();profileDraw();
+}
+// Just signed in: choose a name and icon if there are none yet, then show the profile.
+const fresh=on=>{try{on===undefined?0:on?sessionStorage.setItem('thaw.new','1'):sessionStorage.removeItem('thaw.new');return !!sessionStorage.getItem('thaw.new')}catch(e){return false}};
+function welcome(){
+ if(!fresh()||!ME?.email){askName();return}
+ if($('account').open){$('account').addEventListener('close',welcome,{once:true});return}
+ fresh(false);if(G?.mode==='duel'&&!G.over)return;
+ if(who(ME.name).i<0){asked=true;profile();$('pick').addEventListener('close',profilePage,{once:true})}else profilePage();
+}
+$('mfr').onclick=()=>{$('me').close();friendsOpen()};
 $('tabDay').onclick=()=>{tab='day';board()};$('tabAll').onclick=()=>{tab='all';board()};
 $('copy').onclick=async()=>{const s=`Thaw ${G.mode==='daily'?'No. '+(G.day+1):G.mode==='duel'?'duel':'extra word'}: ${G.over==='won'?G.used:'X'}/${G.max} · ${G.points||0} pts${G.badge?` ${BADGES[G.badge][2]} ${BADGES[G.badge][0]}`:''}\n`+G.log.map(r=>r.t==='win'?'💧':r.t==='hint'?'💡':r.t==='time'?'⏰':T[r.t][3]).join('')+(window.THAW_BACKEND?'':'\n'+location.origin);
  try{await navigator.clipboard.writeText(s);$('copyT').textContent='Copied';setTimeout(()=>$('copyT').textContent='Copy result',1600)}catch{note(s)}};
@@ -396,15 +431,20 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)friendsLoa
  if(failed)history.replaceState(null,'',location.pathname);
  B.resume?.();
  B.onRecovery?.(choosePassword);
- $('gbtn').onclick=async()=>{$('emsg').textContent='Opening Google…';try{await B.google()}catch(e){console.error(e);$('emsg').textContent='Google sign-in didn’t start. Try again.'}};
+ $('gbtn').onclick=async()=>{fresh(true);$('emsg').textContent='Opening Google…';try{await B.google()}catch(e){console.error(e);$('emsg').textContent='Google sign-in didn’t start. Try again.'}};
  const load=async()=>{const n=await send({action:'state',mode});if(n==='offline'&&!G)$('say').textContent=NOTES.offline};
  await load();friendsLoad();
  {const m=/^#duel=([A-Za-z0-9]{6})$/.exec(location.hash);
   if(m){history.replaceState(null,'',location.pathname);const n=await send({action:'duel_join',code:m[1]},true);if(n)note(NOTES[n]||NOTES.failed);else if(G?.mode==='duel')dsave(G.duel.code)}
   else if(dget()){const n=await send({action:'duel_state',code:dget()});if(n==='noduel')dsave('');if(G?.mode==='duel'&&G.over)await send({action:'state'})}}
- if(failed){account();$('emsg').textContent='Google sign-in didn’t finish, so you’re not signed in yet. Please try again later.'}else askName();
+ if(failed){account();$('emsg').textContent='Google sign-in didn’t finish, so you’re not signed in yet. Please try again later.'}else{
+  let pw='';try{pw=localStorage.getItem('thaw.setpw')||''}catch(e){}
+  // Back from the link that confirms a guest's new account: choose the password now.
+  if(pw&&ME?.email===pw){try{localStorage.removeItem('thaw.setpw')}catch(e){}fresh(true);choosePassword('Set your password')}
+  welcome();
+ }
  // Signing in or out mid-question waits for that question to finish.
- B.onChange?.(async()=>{while(busy)await new Promise(r=>setTimeout(r,100));mode='daily';await load();friendsLoad();askName()});
+ B.onChange?.(async()=>{while(busy)await new Promise(r=>setTimeout(r,100));mode='daily';await load();friendsLoad();welcome()});
  // Payment takes a moment to reach us after Stripe sends the player back.
  if(location.hash==='#paid'){history.replaceState(null,'',location.pathname);for(let i=0;i<8&&!ME?.unlimited;i++){note('Thanks! Unlocking your words…');await new Promise(r=>setTimeout(r,2000));await load()}note(ME?.unlimited?'Unlimited words are on. Have fun!':'Your payment is still going through. Refresh in a minute.')}
 })();
