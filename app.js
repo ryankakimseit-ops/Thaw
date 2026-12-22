@@ -44,14 +44,18 @@ function realBackend(){
   onRecovery:f=>sb.auth.onAuthStateChange(e=>{if(e==='PASSWORD_RECOVERY')setTimeout(f)}),
   // Google sign-in is a full page visit, so no password passes through this page. A guest keeps today's game.
   async googleOn(){try{const r=await fetch(C.url+'/auth/v1/settings',{headers:{apikey:C.key}});return !!(await r.json()).external?.google}catch(e){return false}},
+  // The same address the library would send the player to. Needs nothing from the library or the server first.
+  googleURL:C.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(here),
   async google(){
-   const o={provider:'google',options:{redirectTo:here}},s=await session();
-   // Linking keeps a guest's game, but needs an answer from the server first. If none comes quickly, go straight to Google.
+   // Nothing here may wait for ever: anything slow or broken is skipped and the player goes straight to Google.
+   const within=(p,ms)=>Promise.race([p.catch(()=>{}),new Promise(done=>setTimeout(done,ms))]);
+   const s=await within(session(),2500);
+   // Linking keeps a guest's game, but needs an answer from the server first.
    if(s?.user?.is_anonymous){
-    const r=await Promise.race([sb.auth.linkIdentity({...o,options:{...o.options,skipBrowserRedirect:true}}),new Promise(done=>setTimeout(done,4000))]);
+    const r=await within(sb.auth.linkIdentity({provider:'google',options:{redirectTo:here,skipBrowserRedirect:true}}),4000);
     if(r?.data?.url){location.assign(r.data.url);return}
    }
-   const r=await sb.auth.signInWithOAuth(o);if(r.error)throw r.error;
+   location.assign(this.googleURL);
   },
   // That Google account already has a Thaw account: sign in to it instead of linking.
   resume(){if(!/error_code=(identity_already_exists|email_exists)/.test(location.search+location.hash))return;history.replaceState(null,'',here);sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:here}})},
@@ -436,7 +440,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)friendsLoa
  if(failed)history.replaceState(null,'',location.pathname);
  B.resume?.();
  B.onRecovery?.(choosePassword);
- $('gbtn').onclick=async()=>{fresh(true);$('emsg').textContent='Opening Google…';try{await B.google()}catch(e){console.error(e);$('emsg').textContent='Google sign-in didn’t start. Try again.'}};
+ $('gbtn').onclick=async()=>{fresh(true);const m=$('emsg');m.textContent='Opening Google…';
+  // Still here after a while: offer a plain link to press.
+  clearTimeout(gwait);gwait=setTimeout(()=>{if(!B.googleURL||m.textContent!=='Opening Google…')return;const a=document.createElement('a');a.href=B.googleURL;a.textContent='Continue to Google';a.style.color='inherit';m.replaceChildren('Taking too long? ',a)},8000);
+  try{await B.google()}catch(e){console.error(e);m.textContent='Google sign-in didn’t start. Try again.'}};
+ // Coming back with the Back button restores the old page: drop the waiting message.
+ addEventListener('pageshow',e=>{if(e.persisted){clearTimeout(gwait);$('emsg').textContent=''}});
+ let gwait;
  const load=async()=>{const n=await send({action:'state',mode});if(n==='offline'&&!G)$('say').textContent=NOTES.offline};
  await load();friendsLoad();
  {const m=/^#duel=([A-Za-z0-9]{6})$/.exec(location.hash);
