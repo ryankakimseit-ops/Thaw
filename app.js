@@ -283,9 +283,9 @@ $('pf').onsubmit=async e=>{e.preventDefault();const name=$('pn').value.trim();if
  try{const d=await B.call({action:'name',name:mark(pickFace)+name},true);if(d.me)ME=d.me;if(d.note)$('pmsg').textContent=NOTES[d.note]||NOTES.failed;else $('pick').close()}catch{$('pmsg').textContent=NOTES.offline}
  $('ps').disabled=false};
 function profileDraw(){
- const w=who(ME?.name),f=FACES[w.i],s=ME?.stats||{},fr=FR?.list?.filter(x=>x.status==='friends');
+ const w=who(ME?.name),f=FACES[w.i],s=ME?.stats||{},fr=FR?.list?.filter(x=>x.status==='friend');
  $('mface').innerHTML=f?f[1]:FACES[0][1];$('mname').textContent=w.n||'No username yet';$('memail').textContent=ME?.email||'';
- const duels=fr?fr.reduce((n,x)=>n+(x.record?.won||0),0):'–';
+ const duels=fr?fr.reduce((n,x)=>n+(x.record?.w||0),0):'–';
  $('mstats').replaceChildren(...[['Friends',fr?fr.length:'–'],['Words played',s.played||0],['Solved',s.played?Math.round((s.won||0)/s.played*100)+'%':'–'],['Streak',s.streak||0],['Best streak',s.best||0],['Duel wins',duels]].map(([k,v])=>{const d=document.createElement('div'),a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;d.append(b,a);return d}));
  $('mcode').textContent=FR?.code?`Your friend code: ${FR.code}`:'';
  $('mplan').textContent=ME?.unlimited?'Plan: unlimited words':'Plan: free, one word a day';
