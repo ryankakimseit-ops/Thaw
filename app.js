@@ -157,7 +157,8 @@ const TURN_MS=30000;let dl=0,tTick=null,tLast=0,tKey='',tUsed=-1,expiring=false;
 // An open window also stops the clock, except in a duel, where stopping it would give one player free thinking time.
 // Nothing counts down until the player taps Start. Leaving the tab, or running out of time, asks for a new tap.
 let armed=false;
-function gate(){const need=!!G&&!G.over&&!armed;$('startB').hidden=!need;$('f').hidden=$('under').hidden=!G||!!G.over||need;if(need)$('tips').hidden=true;else if(G&&!G.over)$('tips').hidden=!!G.log.length;ideas()}
+function gate(){const need=!!G&&!G.over&&!armed;$('social').hidden=!!G&&!G.over&&(armed||G.used>0); // nothing to wander off to during a round
+ $('startB').hidden=!need;$('f').hidden=$('under').hidden=!G||!!G.over||need;if(need)$('tips').hidden=true;else if(G&&!G.over)$('tips').hidden=!!G.log.length;ideas()}
 const tPaused=()=>!armed||busy||expiring||!!document.getElementById('intro')||G?.mode!=='duel'&&!!document.querySelector('dialog[open]');
 const tSave=()=>{try{localStorage.setItem('thaw.dl',JSON.stringify({k:tKey,u:tUsed,d:dl,r:Math.max(0,dl-Date.now()),s:armed}))}catch(e){}};
 function tShow(){const r=Math.max(0,dl-Date.now()),s=Math.ceil(r/1000);$('tt').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('tb').style.transform=`scaleX(${Math.min(1,r/TURN_MS)})`;$('timer').classList.toggle('low',s<=10)}
