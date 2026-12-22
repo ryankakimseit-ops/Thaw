@@ -4,8 +4,8 @@
 const $=i=>document.getElementById(i);
 const T=[['Freezing','#123c8c','#fff','🧊','snow'],['Cold','#2469b0','#fff','🔵','drop'],['Lukewarm','#9ad7e0','#0d2a3a','🟢','wave'],['Warm','#ffc94d','#3a1d00','🟡','sun'],['Hot','#f58438','#2a0d00','🟠','flame'],['Boiling','#b81219','#fff','🔴','pot']];
 const NOTES={invalid:'Try a yes/no question about what it is, or guess a word. No turn used.',repeat:'You already tried that one.',failed:'That one didn’t go through. It didn’t cost a turn, so try again.',busy:'One at a time! Here’s where you are.',
- tries:'That’s a lot of tries that didn’t count. You can still guess the word.',cap:'Thaw has hit its question limit for today. You can still guess the word.',newday:'It’s past midnight Eastern, so here is the new word.',fairuse:'That’s 10 extra words today. More tomorrow!',
- signin:'Please sign in with your email first.',closed:'Payments aren’t open yet, so you can’t be charged.',already:'You already have unlimited words.',gone:'That round isn’t available any more, so here is today’s word.',noduel:'That duel isn’t available. Check the code, or ask your friend for a new one. Duels last a week.',duelfull:'That duel already has two players. Ask your friend to start a new one.',duel_signin:'Sign in with your email to start a duel. Your friend can join without an account.',duel_locked:'Your free duel is used. More duels come with the Duel plan, which isn’t open yet.',duel_fairuse:'You’ve started 3 duels today. Come back tomorrow, or join a friend’s duel.',friend_signin:'Sign in with your email to use friends.',nofriendcode:'That friend code doesn’t match anyone. Check it and try again.',friend_self:'That’s your own code. Send it to a friend instead.',friend_pending:'You already sent this request. They need to accept it.',friend_already:'You’re already friends.',friend_sent:'Request sent. You’ll be friends as soon as they accept.',friend_accepted:'You’re friends now!',friend_full:'Your friends list is full.',nofriend:'You can only duel friends who have accepted.',duelprivate:'That duel was made for someone else.',offline:'Can’t reach Thaw right now. Check your connection and try again.'};
+ tries:'That’s a lot of tries that didn’t count. You can still guess the word.',cap:'Thaw has hit its question limit for today. You can still guess the word.',newday:'It’s past midnight Eastern, so here is the new word.',fairuse:'That’s your 5 extra words for today. More tomorrow!',safety:'You’ve hit today’s fair-use limit. More tomorrow!',duel_safety:'You’ve hit today’s fair-use limit for duels. More tomorrow!',switch:'You already have a plan. Change it with Manage subscription on your profile.',
+ signin:'Please sign in with your email first.',closed:'Payments aren’t open yet, so you can’t be charged.',already:'You already have that plan.',gone:'That round isn’t available any more, so here is today’s word.',noduel:'That duel isn’t available. Check the code, or ask your friend for a new one. Duels last a week.',duelfull:'That duel already has two players. Ask your friend to start a new one.',duel_signin:'Sign in with your email to start a duel. Your friend can join without an account.',duel_locked:'Your free duel is used. A plan gets you more.',duel_fairuse:'You’ve started 3 duels today. Come back tomorrow, or join a friend’s duel.',friend_signin:'Sign in with your email to use friends.',nofriendcode:'That friend code doesn’t match anyone. Check it and try again.',friend_self:'That’s your own code. Send it to a friend instead.',friend_pending:'You already sent this request. They need to accept it.',friend_already:'You’re already friends.',friend_sent:'Request sent. You’ll be friends as soon as they accept.',friend_accepted:'You’re friends now!',friend_full:'Your friends list is full.',nofriend:'You can only duel friends who have accepted.',duelprivate:'That duel was made for someone else.',offline:'Can’t reach Thaw right now. Check your connection and try again.'};
 
 // Talks to the server. Tests replace it by setting window.THAW_BACKEND first.
 function realBackend(){
@@ -176,14 +176,14 @@ function draw(){
  $('pips').innerHTML=Array.from({length:G.max},(_,i)=>`<i class="${i<G.max-G.left?'u':''}"></i>`).join('');$('pips').hidden=over;
  $('go').disabled=busy;$('clueB').disabled=busy||!!G.clue||G.left<3;$('hint').disabled=busy||G.left<3||G.letters.filter(x=>!x).length<=2;
  $('f').hidden=$('under').hidden=$('clue').hidden=over;
- $('swap').hidden=over&&G.mode==='daily';$('swap').disabled=busy;$('swap').textContent=G.mode==='daily'?ME?.unlimited?'Play an extra word':'Unlimited words':'Back to today’s word';
+ $('swap').hidden=over&&G.mode==='daily';$('swap').disabled=busy;$('swap').textContent=G.mode==='daily'?ME?.unlimited?'Play an extra word':'More words':'Back to today’s word';
  $('tips').hidden=!!G.log.length||over;timerSync();
  $('log').replaceChildren(...G.log.map(r=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b');li.className='row';s.textContent=r.q;
   const k=r.t==='hint'?['Hint','#0d2a3a','#fff','','bulb']:r.t==='win'?['Got it','#0d2a3a','#fff','','star']:r.t==='time'?['Out of time','#0d2a3a','#fff','','drop']:T[r.t];b.innerHTML=ic(k[4])+k[0];b.style.cssText=`--c:${k[1]};--k:${k[2]}`;li.append(s,b);return li}).reverse());
  $('end').hidden=!over;duelBar();
  if(over){showBadge(G.badge,G.badges);$('endT').textContent=won?`It was ${word}`:`The word was ${word}`;
   $('endP').textContent=(won?`You melted it in ${G.used} of ${G.max} turns and scored ${G.points} points.`:'Out of turns this time.')+(G.mode==='daily'?' A new word freezes over at midnight Eastern.':'');duelDraw();
-  $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Play an extra word':'Unlimited words'}
+  $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Play an extra word':'More words'}
 }
 function take(d){if(d.round){G=d.round;ME=d.me;pay=d.payments;mode=G.mode}return d.note}
 // Sends one action and redraws. Returns the server's note, if any.
@@ -206,12 +206,16 @@ async function extra(){
  const n=await send({action:'extra'},true);if(n==='locked')return offer();note(NOTES[n]);scrollTo(0,0);
 }
 const back=async()=>{note(NOTES[await send({action:'state'})])};
-function offer(){$('moreP').textContent=pay?ME?.email?'':'You’ll need to sign in first, so your subscription works on every device.':NOTES.closed;$('buy').hidden=!pay;$('buy').textContent=ME?.email?'Subscribe':'Sign in first';if(!$('more').open)$('more').showModal()}
-async function go(action,msg){$(msg).textContent='One moment…';try{const d=await B.call({action},true);if(d.url?.startsWith('https://')){location.href=d.url;return}$(msg).textContent=NOTES[d.note]||NOTES.failed}catch{$(msg).textContent=NOTES.offline}}
+function offer(){
+ $('moreP').textContent=pay?ME?.email?'':'You’ll need to sign in first, so your subscription works on every device.':NOTES.closed;
+ for(const b of $('more').querySelectorAll('[data-plan]')){b.disabled=!pay;b.querySelector('em').hidden=!pay;b.querySelector('em').textContent=ME?.email?'Subscribe':'Sign in first'}
+ if(!$('more').open)$('more').showModal();
+}
+async function go(action,msg,extra){$(msg).textContent='One moment…';try{const d=await B.call({action,...extra},true);if(d.url?.startsWith('https://')){location.href=d.url;return}$(msg).textContent=NOTES[d.note]||NOTES.failed}catch{$(msg).textContent=NOTES.offline}}
 function account(){
  if(ME?.email)return profilePage();
  const e=ME?.email;$('accH').textContent=e?'Your account':'Sign in';
- $('accP').textContent=e?`Signed in as ${e}. ${ME.unlimited?'You have unlimited words.':'You get one free word a day.'}`:'You can play without an account. Sign in to join the leaderboard, keep your streak on every device, or get unlimited words.';
+ $('accP').textContent=e?`Signed in as ${e}. ${ME.unlimited?'You have extra words.':'You get one free word a day.'}`:'You can play without an account. Sign in to join the leaderboard, keep your streak on every device, or play more words.';
  $('ef').hidden=!!e;$('np').hidden=true;$('forgot').hidden=!!e||!B.resetOn;$('gbtn').hidden=true;if(!e)B.googleOn?.().then(on=>$('gbtn').hidden=!on);$('out').hidden=!e;$('prof').hidden=!e;$('manage').hidden=!e||!ME.subscribed;$('emsg').textContent='';$('password').value='';$('account').showModal();
 }
 async function board(){
@@ -237,7 +241,7 @@ $('seeB').onclick=$('statB').onclick=scores;
 $('helpB').onclick=()=>$('help').showModal();
 $('accB').onclick=account;
 $('joinB').onclick=()=>{$('stats').close();account()};
-$('buy').onclick=()=>{if(ME?.email)go('checkout','moreP');else{$('more').close();account()}};
+for(const b of $('more').querySelectorAll('[data-plan]'))b.onclick=()=>{if(ME?.email)go('checkout','moreP',{plan:b.dataset.plan});else{$('more').close();account()}};
 $('manage').onclick=()=>go('portal','mplan');
 $('out').onclick=async()=>{await B.signOut();$('me').close()};
 $('ef').onsubmit=async e=>{e.preventDefault();const make=e.submitter?.id==='create',email=$('email').value.trim(),pw=$('password').value;
@@ -288,7 +292,7 @@ function profileDraw(){
  const duels=fr?fr.reduce((n,x)=>n+(x.record?.w||0),0):'–';
  $('mstats').replaceChildren(...[['Friends',fr?fr.length:'–'],['Words played',s.played||0],['Solved',s.played?Math.round((s.won||0)/s.played*100)+'%':'–'],['Streak',s.streak||0],['Best streak',s.best||0],['Duel wins',duels]].map(([k,v])=>{const d=document.createElement('div'),a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;d.append(b,a);return d}));
  $('mcode').textContent=FR?.code?`Your friend code: ${FR.code}`:'';
- $('mplan').textContent=ME?.unlimited?'Plan: unlimited words':'Plan: free, one word a day';
+ $('mplan').textContent=`Plan: ${ME?.all?'Thaw Unlimited':ME?.unlimited&&ME?.duels?'Extra words and Duels':ME?.unlimited?'Extra words':ME?.duels?'Duels':'free, one word a day'}`;
  $('out').hidden=false;$('prof').hidden=false;$('manage').hidden=!ME?.subscribed;
 }
 async function profilePage(){
@@ -358,14 +362,15 @@ async function duelOpen(){
  $('duelResume').hidden=!dget()||(G?.mode==='duel'&&!G.over);$('duelGo').disabled=true;
  if(!$('duel').open)$('duel').showModal();
  try{const d=await B.call({action:'duel_status'},true),s=d.status;
-  $('duelInfo').textContent=!s?NOTES.offline:s.can?(s.why==='free'?'This one’s on us: your first duel is free.':`You can start ${s.left} more ${s.left===1?'duel':'duels'} today.`):NOTES['duel_'+s.why]||'';
+  $('duelInfo').textContent=!s?NOTES.offline:s.can?(s.why==='all'?'Unlimited duels are on.':s.why==='free'?'This one’s on us: your first duel is free.':`You can start ${s.left} more ${s.left===1?'duel':'duels'} today.`):NOTES['duel_'+s.why]||'';
   $('duelGo').disabled=!s?.can;
-  if(s?.why==='signin'){$('duelGo').disabled=false;$('duelGo').textContent='Sign in to start a duel'}else $('duelGo').textContent='Start a duel';
+  if(s?.why==='signin'){$('duelGo').disabled=false;$('duelGo').textContent='Sign in to start a duel'}else if(s?.why==='locked'){$('duelGo').disabled=false;$('duelGo').textContent='See plans'}else $('duelGo').textContent='Start a duel';
  }catch{$('duelInfo').textContent=NOTES.offline}
 }
 $('duelB').onclick=duelOpen;
 $('duelGo').onclick=async()=>{
  if($('duelGo').textContent.startsWith('Sign in')){$('duel').close();account();return}
+ if($('duelGo').textContent==='See plans'){$('duel').close();offer();return}
  $('duelGo').disabled=true;const ok=await duelEnter('duel_new');$('duelGo').disabled=false;
  if(ok){scrollTo(0,0);duelInvite()}
 };
@@ -446,7 +451,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)friendsLoa
  // Signing in or out mid-question waits for that question to finish.
  B.onChange?.(async()=>{while(busy)await new Promise(r=>setTimeout(r,100));mode='daily';await load();friendsLoad();welcome()});
  // Payment takes a moment to reach us after Stripe sends the player back.
- if(location.hash==='#paid'){history.replaceState(null,'',location.pathname);for(let i=0;i<8&&!ME?.unlimited;i++){note('Thanks! Unlocking your words…');await new Promise(r=>setTimeout(r,2000));await load()}note(ME?.unlimited?'Unlimited words are on. Have fun!':'Your payment is still going through. Refresh in a minute.')}
+ if(location.hash==='#paid'){history.replaceState(null,'',location.pathname);for(let i=0;i<8&&!(ME?.unlimited||ME?.duels);i++){note('Thanks! Unlocking your plan…');await new Promise(r=>setTimeout(r,2000));await load()}note(ME?.unlimited||ME?.duels?'Your plan is on. Have fun!':'Your payment is still going through. Refresh in a minute.')}
 })();
 
 
