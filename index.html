@@ -170,7 +170,7 @@ html[data-mode=dark] #bl>div,html[data-mode=dark] #sd>div{background:#183550}
 #bl small{font-size:12px;line-height:1.25}#bl em{white-space:nowrap}
 #end>div:not(#badge){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#end>div:not(#badge) button{width:100%;padding:0 6px;font-size:15px}
 #end>div:not(#badge) #chal{grid-column:1/-1;min-height:52px;font-size:17px}#end>div:not(#badge) #again{grid-column:1/-1}
-#end>div:not(#badge) #seeB,#end>div:not(#badge) #cardB,#end>div:not(#badge) #copy{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 2px;font-size:13px}
+#end>div:not(#badge) #seeB{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px}
 #end>div:not(#badge) #remind{grid-column:1/-1;border:0;background:none;min-height:36px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 header,claude-header{max-width:1160px;margin-left:auto;margin-right:auto}
 #card>div:last-child{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:16px}
@@ -287,7 +287,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <div id="under"><span id="left"></span><button id="clueB"><svg class="ic"><use href="#i-bulb"/></svg>Get a clue (costs 2)</button><button id="hint"><svg class="ic"><use href="#i-letter"/></svg>Get a letter (costs 2)</button></div>
 <p id="msg" role="status"></p>
 <button id="swap" hidden></button>
-<div id="end" hidden><h2 id="endT"></h2><p id="score" hidden><b id="scoreN"></b><span>points</span></p><p id="endP"></p><p id="beat" hidden></p><div id="badge" hidden><b id="badgeT"></b><span id="badgeP"></span></div><p id="next" hidden></p><p id="duelRes" hidden></p><button class="main" id="rematch" type="button" hidden>Rematch</button><div><button class="main" id="chal" hidden><svg class="ic"><use href="#i-duel"/></svg><span id="chalT">Challenge a friend</span></button><button id="seeB"><svg class="ic"><use href="#i-trophy"/></svg>Leaderboard</button><button id="cardB"><svg class="ic"><use href="#i-share"/></svg>Share card</button><button id="copy"><svg class="ic"><use href="#i-copy"/></svg><span id="copyT">Copy</span></button><button id="again">More words</button><button id="remind" hidden>Remind me tomorrow</button></div><p id="rmsg" role="status"></p></div>
+<div id="end" hidden><h2 id="endT"></h2><p id="score" hidden><b id="scoreN"></b><span>points</span></p><p id="endP"></p><p id="beat" hidden></p><div id="badge" hidden><b id="badgeT"></b><span id="badgeP"></span></div><p id="next" hidden></p><p id="duelRes" hidden></p><button class="main" id="rematch" type="button" hidden>Rematch</button><div><button class="main" id="chal" hidden><svg class="ic"><use href="#i-duel"/></svg><span id="chalT">Challenge a friend</span></button><button id="seeB"><svg class="ic"><use href="#i-trophy"/></svg>Leaderboard</button><button id="again">More words</button><button id="remind" hidden>Remind me tomorrow</button></div><p id="rmsg" role="status"></p></div>
 <div id="tips"><p>Need a first question?</p></div>
 <div id="ideas" hidden><button id="ideasB" type="button" aria-expanded="false" aria-controls="ideasL">Need ideas?</button><div id="ideasL" hidden></div></div>
 <ol id="log"></ol>

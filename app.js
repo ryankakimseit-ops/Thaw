@@ -389,7 +389,7 @@ const iosTab=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!(navigator.standalon
 let remindSub=null,remindBusy=false;
 function remindDraw(){$('remind').hidden=!(canPush||iosTab)||G?.mode!=='daily';$('remind').textContent=remindSub?'Turn off reminders':'Remind me tomorrow';$('remind').disabled=remindBusy;
  // Once reminders are on, the switch drops out of the way to the very bottom of the page.
- const home=remindSub?$('social'):$('copy').parentNode; // off: back in the row of buttons, with its message under the row
+ const home=remindSub?$('social'):$('seeB').parentNode; // off: back in the row of buttons, with its message under the row
  if($('remind').parentNode!==home){home.append($('remind'));(remindSub?home:$('end')).append($('rmsg'))}}
 const keyBytes=k=>Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 async function remindLoad(){
@@ -414,8 +414,6 @@ $('remind').onclick=async()=>{const m=$('rmsg');
 $('chal').onclick=async()=>{const text=G.over==='won'?`I scored ${G.points||0} points on today’s Thaw in ${G.used} ${G.used===1?'turn':'turns'}. Think you can beat me?`:'Today’s Thaw word beat me. Think you can melt it?',url=window.THAW_BACKEND?'':location.origin;
  if(navigator.share){try{await navigator.share({title:'Thaw',text,...(url&&{url})});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(url?text+' '+url:text);$('chalT').textContent='Copied. Paste it to a friend';setTimeout(()=>$('chalT').textContent='Challenge a friend',2400)}catch{note(text+' '+url)}};
-$('copy').onclick=async()=>{const s=`Thaw ${G.mode==='daily'?'No. '+(G.day+1):G.mode==='duel'?'duel':'extra word'}: ${G.over==='won'?G.used:'X'}/${G.max} · ${G.points||0} pts${G.badge?` ${BADGES[G.badge][2]} ${BADGES[G.badge][0]}`:''}\n`+G.log.map(r=>r.t==='win'?'💧':r.t==='hint'?'💡':r.t==='time'?'⏰':T[r.t][3]).join('')+(window.THAW_BACKEND?'':'\n'+location.origin);
- try{await navigator.clipboard.writeText(s);$('copyT').textContent='Copied';setTimeout(()=>$('copyT').textContent='Copy',1600)}catch{note(s)}};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('scale').innerHTML=T.map(t=>`<span style="--c:${t[1]};--k:${t[2]}">${ic(t[4])}${t[0]}</span>`).join('');
 ['Is it bigger than a toaster?','Would you see one every day?','Is it soft?'].forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);$('tips').append(b)});
@@ -636,8 +634,6 @@ function openCard(d){
  dlg.showModal();
 }
 
-const cardData=()=>({title:G.mode==='daily'?'Daily word No. '+(G.day+1):G.mode==='duel'?'Duel':'Extra word',won:G.over==='won',used:G.used,max:G.max,pts:G.points||0,badge:G.badge?BADGES[G.badge][0]:'',seq:G.log.map(r=>r.t),text:'I scored '+(G.points||0)+' points on Thaw'});
-$('cardB').onclick=()=>openCard(cardData());
 
 
 const sndShow=()=>{$('sndB').setAttribute('aria-pressed',SFX.on);$('sndT').textContent=SFX.on?'Sound':'Muted';$('sndI').setAttribute('href',SFX.on?'#i-vol':'#i-mute')};
