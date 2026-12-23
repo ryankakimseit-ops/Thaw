@@ -379,7 +379,8 @@ const iosTab=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!(navigator.standalon
 let remindSub=null,remindBusy=false;
 function remindDraw(){$('remind').hidden=!(canPush||iosTab)||G?.mode!=='daily';$('remind').textContent=remindSub?'Turn off reminders':'Remind me tomorrow';$('remind').disabled=remindBusy;
  // Once reminders are on, the switch drops out of the way to the very bottom of the page.
- const home=remindSub?$('social'):$('end');if($('remind').parentNode!==home)home.append($('remind'),$('rmsg'))}
+ const home=remindSub?$('social'):$('copy').parentNode; // off: back in the row of buttons, with its message under the row
+ if($('remind').parentNode!==home){home.append($('remind'));(remindSub?home:$('end')).append($('rmsg'))}}
 const keyBytes=k=>Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 async function remindLoad(){
  if(!canPush)return;

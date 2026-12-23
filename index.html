@@ -198,6 +198,8 @@ header,claude-header{max-width:1160px;margin-left:auto;margin-right:auto}
 #score b{font-size:clamp(52px,14vw,68px);line-height:1;font-weight:600}#score span{font-size:22px}
 @media(prefers-reduced-motion:no-preference){#end #score{animation:pop .7s cubic-bezier(.3,1.6,.5,1)}}
 #social #remind,#social #rmsg{flex:0 0 100%;grid-column:1/-1;text-align:center}#social #remind{display:block;width:100%;border:0;background:none;margin-top:6px;font-size:14px;text-decoration:underline;text-underline-offset:3px}#social #rmsg{margin:0}
+#help ul{margin:0 0 14px;padding-left:20px}#help li{margin:0 0 7px}#help details{margin:0 0 8px;border:2px solid #7fb8d0;border-radius:12px;padding:0 12px}#help summary{cursor:pointer;font-weight:800;padding:10px 0}#help details p{margin:0 0 10px}#help [data-x],#stats [data-x]{position:sticky;bottom:0;width:100%;justify-content:center;box-shadow:0 14px 0 14px var(--bg),0 -6px 0 var(--bg)}
+@media(max-width:480px){#board li{display:grid;grid-template-columns:30px 30px minmax(0,1fr);column-gap:10px;row-gap:0;padding:6px 12px;line-height:1.25}#board li>b,#board li>.av{grid-row:1/3;align-self:center}#board span{grid-column:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#board em{grid-column:3;margin:0;font-size:13px;line-height:1.25}}
 #intro:focus{outline:none}#intro:focus-visible small{box-shadow:0 0 0 3px #7fd8ff}
 #intro small{opacity:0;font-weight:800;font-size:17px;color:#e8f4fa;border:2px solid #e8f4fa;border-radius:999px;padding:11px 28px;animation:iup .6s ease-out 2.2s forwards}
 #intro .eye{transform-box:fill-box;transform-origin:center;animation:ibl 3s 1.2s infinite}
@@ -292,11 +294,19 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <p id="foot"><a href="terms.html">Terms and refunds</a><a href="privacy.html">Privacy</a></p>
 <dialog id="card"><h2>Your result card</h2><div class="cw"><img id="cardImg" alt="Your Thaw result card" style="display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:12px"><i class="sheen" aria-hidden="true"></i></div><p id="cardMsg" role="status"></p><div><button class="main" id="cardShare"><svg class="ic"><use href="#i-share"/></svg>Share or save</button><button id="cardX">Close</button></div></dialog>
 <dialog id="help"><h2>Melt the ice, find the word</h2>
-<p>Everyone gets the same secret word, a new one every day at 8 am Eastern. Ask yes/no questions like “Is it alive?” or just guess a word. You have 6 turns, and 30 seconds for each. The clock only starts when you tap Start. If the clock runs out, you lose that turn.</p>
-<p><b>Points:</b> solve it for 100, plus 60 for every turn you have left, plus up to 150 for speed (your average time left across all your turns). Solve it in 1 turn for a 150 bonus, in 2 for 50, in 3 for 25. Play on back-to-back days for a streak bonus: 10 for each day you have already kept it going, up to 70. Hints use up turns and cut your score: × 0.9 for one, × 0.8 for two or more, with no speed or streak bonus. Share your score with friends.</p>
-<p>You never get a plain yes or no, only a temperature. Boiling is a clear yes, warm is sort of, cold is a no, and freezing is way off. Each answer is only about your latest question, so the ice can melt and then freeze right back up.</p>
-<p>Questions about spelling don’t work. You always see the category for free, like a small animal, something you eat or something you wear. Stuck? “Get a clue” gives you a specific hint about the word, and “Get a letter” shows one letter. Each costs 2 turns.</p>
-<p>Solve it on turn 1, 2 or 3 for a badge. DEAD SHOT, a perfect first turn, is the rarest. Guess a word that’s almost right on turn 1 and you’re PSYCHIC.</p>
+<ul>
+<li>One secret word a day, the same for everyone. New at 8 am Eastern.</li>
+<li>Ask a yes/no question like “Is it alive?”, or just guess.</li>
+<li>The answer is a temperature. <b>Boiling</b> is a clear yes, <b>warm</b> is sort of, <b>cold</b> is no, <b>freezing</b> is way off.</li>
+<li>You have 6 turns, 30 seconds each. If time runs out, you lose that turn.</li>
+</ul>
+<details><summary>Hints and tricky bits</summary>
+<p>The clock only starts when you tap Start. Each answer is only about your latest question, so the ice can melt and then freeze right back up.</p>
+<p>Questions about spelling don’t work. You always see the category for free, like a small animal, something you eat or something you wear. Stuck? “Get a clue” gives you a specific hint about the word, and “Get a letter” shows one letter. Each costs 2 turns.</p></details>
+<details><summary>Points and badges</summary>
+<p>Solve it for 100, plus 60 for every turn you have left, plus up to 150 for speed (your average time left across all your turns). Solve it in 1 turn for a 150 bonus, in 2 for 50, in 3 for 25.</p>
+<p>Play on back-to-back days for a streak bonus: 10 for each day you have already kept it going, up to 70. Hints use up turns and cut your score: × 0.9 for one, × 0.8 for two or more, with no speed or streak bonus. Share your score with friends.</p>
+<p>Solve it on turn 1, 2 or 3 for a badge. DEAD SHOT, a perfect first turn, is the rarest. Guess a word that’s almost right on turn 1 and you’re PSYCHIC.</p></details>
 <p>Thaw judges your questions. Don’t type anything private.</p>
 <button class="main" data-x>Got it</button></dialog>
 <dialog id="duel"><h2>Duel a friend</h2>
@@ -348,7 +358,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <button id="joinB">Sign in to join the leaderboard</button>
 <p id="nmsg" role="status"></p>
 <h2>Today’s badges</h2><div id="bl"></div>
-<h2>Your stats</h2><dl id="sd"></dl><button data-x>Close</button></dialog>
+<h2>Your stats</h2><dl id="sd"></dl><button class="main" data-x>Close</button></dialog>
 <script src="sfx.js"></script>
 <script src="scenes.js"></script>
 <script src="config.js"></script>
