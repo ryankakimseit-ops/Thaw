@@ -203,12 +203,12 @@ function draw(){
  $('tips').hidden=!!G.log.length||over;timerSync();
  $('log').replaceChildren(...G.log.map(r=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b');li.className='row';s.textContent=r.q;
   const k=r.t==='hint'?['Hint','#0d2a3a','#fff','','bulb']:r.t==='win'?['Got it','#0d2a3a','#fff','','star']:r.t==='time'?['Out of time','#0d2a3a','#fff','','drop']:T[r.t];b.innerHTML=ic(k[4])+k[0];b.style.cssText=`--c:${k[1]};--k:${k[2]}`;li.append(s,b);return li}).reverse());
- $('end').hidden=!over;duelBar();countdown();shrinkScene(over);
+ $('end').hidden=!over;duelBar();countdown();shrinkScene(over);remindDraw();
  {const n=ME?.stats?.streak||0;$('streak').hidden=!n;if(n)$('streak').innerHTML=ic('flame')+(n===1?'1-day streak':`${Number(n)}-day streak`)}
  if(over){showBadge(G.badge,G.badges);$('endT').textContent=won?`It was ${word}`:`The word was ${word}`;
-  $('endP').textContent=(won?`You melted it in ${G.used} of ${G.max} turns and scored ${G.points} points.`:'Out of turns this time.');duelDraw();
+  $('endP').textContent=won?`You melted it in ${G.used} of ${G.max} turns.`:'Out of turns this time.';$('score').hidden=!(won&&G.points);$('scoreN').textContent=G.points||0;duelDraw();
   const bt=G.mode==='daily'&&won?G.beat:null;$('beat').hidden=!bt;if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today’s word.';
-  $('chal').hidden=G.mode!=='daily';$('seeB').classList.toggle('main',G.mode!=='daily');remindDraw();
+  $('chal').hidden=G.mode!=='daily';$('seeB').classList.toggle('main',G.mode!=='daily');
   $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Play an extra word':'More words'}
 }
 // Time left until the next daily word, 8 am in New York.
@@ -377,7 +377,9 @@ const canPush=!!(navigator.serviceWorker&&window.PushManager&&window.Notificatio
 // iPhones only allow notifications once Thaw is on the home screen.
 const iosTab=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
 let remindSub=null,remindBusy=false;
-function remindDraw(){$('remind').hidden=!(canPush||iosTab)||G?.mode!=='daily';$('remind').textContent=remindSub?'Turn off reminders':'Remind me tomorrow';$('remind').disabled=remindBusy}
+function remindDraw(){$('remind').hidden=!(canPush||iosTab)||G?.mode!=='daily';$('remind').textContent=remindSub?'Turn off reminders':'Remind me tomorrow';$('remind').disabled=remindBusy;
+ // Once reminders are on, the switch drops out of the way to the very bottom of the page.
+ const home=remindSub?$('social'):$('end');if($('remind').parentNode!==home)home.append($('remind'),$('rmsg'))}
 const keyBytes=k=>Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 async function remindLoad(){
  if(!canPush)return;

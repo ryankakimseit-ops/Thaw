@@ -194,6 +194,10 @@ header,claude-header{max-width:1160px;margin-left:auto;margin-right:auto}
 @media(prefers-reduced-motion:no-preference){#scale span.hit{animation:hit .6s ease-in-out 3}.mile{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}}
 @keyframes hit{50%{filter:brightness(1.4);transform:scale(1.1)}}
 .mile{position:fixed;left:0;right:0;margin:auto;top:22vh;width:fit-content;max-width:90vw;z-index:10;display:flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;background:#ffc94d;color:#3a1d00;box-shadow:0 0 34px #ffc94dcc;font:600 26px/1.1 "Fredoka",Nunito,sans-serif;text-align:center;pointer-events:none}
+#end #score{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:0 0 14px;padding:10px 16px 12px;border-radius:16px;background:linear-gradient(160deg,#ffe78a,#ffb81f);color:#3a1d00;box-shadow:0 0 0 3px #fff,0 0 22px 4px #ffc94dcc;font-family:"Fredoka",Nunito,sans-serif;font-weight:600}#end #score[hidden]{display:none}
+#score b{font-size:clamp(52px,14vw,68px);line-height:1;font-weight:600}#score span{font-size:22px}
+@media(prefers-reduced-motion:no-preference){#end #score{animation:pop .7s cubic-bezier(.3,1.6,.5,1)}}
+#social #remind,#social #rmsg{flex:0 0 100%;grid-column:1/-1;text-align:center}#social #remind{display:block;width:100%;border:0;background:none;margin-top:6px;font-size:14px;text-decoration:underline;text-underline-offset:3px}#social #rmsg{margin:0}
 #intro:focus{outline:none}#intro:focus-visible small{box-shadow:0 0 0 3px #7fd8ff}
 #intro small{opacity:0;font-weight:800;font-size:17px;color:#e8f4fa;border:2px solid #e8f4fa;border-radius:999px;padding:11px 28px;animation:iup .6s ease-out 2.2s forwards}
 #intro .eye{transform-box:fill-box;transform-origin:center;animation:ibl 3s 1.2s infinite}
@@ -278,7 +282,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <div id="under"><span id="left"></span><button id="clueB"><svg class="ic"><use href="#i-bulb"/></svg>Get a clue (costs 2)</button><button id="hint"><svg class="ic"><use href="#i-letter"/></svg>Get a letter (costs 2)</button></div>
 <p id="msg" role="status"></p>
 <button id="swap" hidden></button>
-<div id="end" hidden><h2 id="endT"></h2><p id="endP"></p><p id="beat" hidden></p><div id="badge" hidden><b id="badgeT"></b><span id="badgeP"></span></div><p id="next" hidden></p><p id="duelRes" hidden></p><div><button class="main" id="chal" hidden><svg class="ic"><use href="#i-duel"/></svg><span id="chalT">Challenge a friend</span></button><button id="seeB"><svg class="ic"><use href="#i-trophy"/></svg>Leaderboard</button><button id="cardB"><svg class="ic"><use href="#i-share"/></svg>Share card</button><button id="copy"><svg class="ic"><use href="#i-copy"/></svg><span id="copyT">Copy</span></button><button id="again">More words</button><button id="remind" hidden>Remind me tomorrow</button></div><p id="rmsg" role="status"></p></div>
+<div id="end" hidden><h2 id="endT"></h2><p id="score" hidden><b id="scoreN"></b><span>points</span></p><p id="endP"></p><p id="beat" hidden></p><div id="badge" hidden><b id="badgeT"></b><span id="badgeP"></span></div><p id="next" hidden></p><p id="duelRes" hidden></p><div><button class="main" id="chal" hidden><svg class="ic"><use href="#i-duel"/></svg><span id="chalT">Challenge a friend</span></button><button id="seeB"><svg class="ic"><use href="#i-trophy"/></svg>Leaderboard</button><button id="cardB"><svg class="ic"><use href="#i-share"/></svg>Share card</button><button id="copy"><svg class="ic"><use href="#i-copy"/></svg><span id="copyT">Copy</span></button><button id="again">More words</button><button id="remind" hidden>Remind me tomorrow</button></div><p id="rmsg" role="status"></p></div>
 <div id="tips"><p>Need a first question?</p></div>
 <div id="ideas" hidden><button id="ideasB" type="button" aria-expanded="false" aria-controls="ideasL">Need ideas?</button><div id="ideasL" hidden></div></div>
 <ol id="log"></ol>
