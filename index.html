@@ -221,6 +221,8 @@ header,claude-header{max-width:1160px;margin-left:auto;margin-right:auto}
 #duelJoinF{margin:16px 0 12px}#duelJoinF .row2{flex-wrap:nowrap}#duelJoinF label{display:block;font-weight:700;margin-bottom:6px}#duelIn{flex:1 1 0;min-width:0;text-transform:uppercase;letter-spacing:.12em;background:#eef3f5;color:#0d2a3a}
 html[data-mode=dark] #duelLink,html[data-mode=dark] #duelIn{background:#10243a;color:#e8f4fa}
 #duelRes{font-weight:800;font-size:19px}
+#rematch{width:100%;margin:0 0 10px}.crown{color:#e0a100;vertical-align:-2px}
+#snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2}#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.55;animation:snowfall linear infinite}@keyframes snowfall{to{transform:translate(24px,105vh)}}@media(prefers-reduced-motion:reduce){#snow{display:none}}
 @media(max-width:480px){#duelB{margin-left:0}}
 #friendsB{margin:8px 0 0 8px;position:relative}#fdot{position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#e8434a;border:2px solid #fff}#fdot[hidden]{display:none}
 @media(max-width:480px){#friendsB{margin-left:0}}
@@ -250,6 +252,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></symbol>
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></symbol>
 <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
+<symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 18L2 7l5.500 4L12 4l4.500 7L22 7l-1 11zM4 21h16"/></symbol>
 <symbol id="i-duel" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 14.5c3 0 5.5 1.7 5.5 4.5"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
 <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
@@ -284,7 +287,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <div id="under"><span id="left"></span><button id="clueB"><svg class="ic"><use href="#i-bulb"/></svg>Get a clue (costs 2)</button><button id="hint"><svg class="ic"><use href="#i-letter"/></svg>Get a letter (costs 2)</button></div>
 <p id="msg" role="status"></p>
 <button id="swap" hidden></button>
-<div id="end" hidden><h2 id="endT"></h2><p id="score" hidden><b id="scoreN"></b><span>points</span></p><p id="endP"></p><p id="beat" hidden></p><div id="badge" hidden><b id="badgeT"></b><span id="badgeP"></span></div><p id="next" hidden></p><p id="duelRes" hidden></p><div><button class="main" id="chal" hidden><svg class="ic"><use href="#i-duel"/></svg><span id="chalT">Challenge a friend</span></button><button id="seeB"><svg class="ic"><use href="#i-trophy"/></svg>Leaderboard</button><button id="cardB"><svg class="ic"><use href="#i-share"/></svg>Share card</button><button id="copy"><svg class="ic"><use href="#i-copy"/></svg><span id="copyT">Copy</span></button><button id="again">More words</button><button id="remind" hidden>Remind me tomorrow</button></div><p id="rmsg" role="status"></p></div>
+<div id="end" hidden><h2 id="endT"></h2><p id="score" hidden><b id="scoreN"></b><span>points</span></p><p id="endP"></p><p id="beat" hidden></p><div id="badge" hidden><b id="badgeT"></b><span id="badgeP"></span></div><p id="next" hidden></p><p id="duelRes" hidden></p><button class="main" id="rematch" type="button" hidden>Rematch</button><div><button class="main" id="chal" hidden><svg class="ic"><use href="#i-duel"/></svg><span id="chalT">Challenge a friend</span></button><button id="seeB"><svg class="ic"><use href="#i-trophy"/></svg>Leaderboard</button><button id="cardB"><svg class="ic"><use href="#i-share"/></svg>Share card</button><button id="copy"><svg class="ic"><use href="#i-copy"/></svg><span id="copyT">Copy</span></button><button id="again">More words</button><button id="remind" hidden>Remind me tomorrow</button></div><p id="rmsg" role="status"></p></div>
 <div id="tips"><p>Need a first question?</p></div>
 <div id="ideas" hidden><button id="ideasB" type="button" aria-expanded="false" aria-controls="ideasL">Need ideas?</button><div id="ideasL" hidden></div></div>
 <ol id="log"></ol>

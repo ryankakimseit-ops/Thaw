@@ -116,6 +116,13 @@ function fx(k){
 let B,G=null,ME=null,pay=false,busy=false,tab='day',mode='daily';
 const note=s=>$('msg').textContent=s||'';
 
+// Winter holidays (Eastern time): snow from 18 December to 2 January, and a hat for the cube.
+const SEASON=(()=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'numeric',day:'numeric'}).formatToParts(new Date()),g=t=>+p.find(x=>x.type===t).value,m=g('month'),d=g('day');
+ return{snow:m===12&&d>=18||m===1&&d<=2,hat:m===12&&d>=18&&d<=26?'santa':m===12&&d>=30||m===1&&d<=2?'party':''}})();
+const HATS={santa:'<path d="M-46 0C-38 -34 -8 -50 20 -44Q46 -38 54 -12Q36 -26 26 -20L46 0Z" fill="#d7262b"/><rect x="-54" y="-6" width="108" height="16" rx="8" fill="#fff"/><circle cx="55" cy="-9" r="10" fill="#fff"/>',
+ party:'<path d="M-32 6L0 -46L32 6Z" fill="#ffc94d"/><path d="M-19 -15L14 -23M-28 0L25 -11" stroke="#d7262b"/><circle cx="0" cy="-48" r="9" fill="#ff6fa5"/>'};
+if(SEASON.snow){const s=document.createElement('div');s.id='snow';s.setAttribute('aria-hidden','true');
+ s.innerHTML=Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;width:${4+i%4}px;height:${4+i%4}px;animation-duration:${9+i%7}s;animation-delay:-${(i*1.7)%13}s"></i>`).join('');document.body.append(s)}
 function scene(){
  const w=G.letters,ts=G.log.filter(r=>typeof r.t==='number').map(r=>r.t),won=G.over==='won',cur=ts.at(-1);
  const m=won?6:cur??0,k=m>=4?8:5,top=52+m*(m>=4?14:11),n=w.length,W=Math.min(46,372/n),x0=320-W*n/2,ey=top+52,c=won?5:cur;
@@ -141,6 +148,7 @@ function scene(){
  <ellipse cx="320" cy="289" rx="${205+m*12}" ry="${4+m*3}" fill="#6dc4e6"/>
  <g ${rxc}><g ${c===0&&!won?'class="shake"':''}><g ${melt}>
  ${won?`<path d="M140 290Q150 250 194 236C200 156 244 122 320 122S440 156 446 236Q490 250 500 290Z" fill="url(#ice)"/><path d="M222 214Q226 166 262 146" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/>`:`<path d="${body}" fill="url(#ice)"/><g clip-path="url(#cl)"><path d="M${R(470)} 0H640V300H${R(420)}Q${R(500)} 170 ${R(470)} 0Z" fill="#4fa9d1" opacity=".45"/><path d="M${L(134)} ${top+40}Q${L(130)} 160 ${L(134)} 220" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/></g>`}
+ ${SEASON.hat?`<g transform="translate(320 ${(won?122:top)+6}) rotate(-8)" stroke="#0d2a3a" stroke-width="4" stroke-linejoin="round">${HATS[SEASON.hat]}</g>`:''}
  ${cheeks}<g fill="none" stroke="#0d2a3a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><g class="blink">${eye(268)}${eye(372)}</g>${brows}${mouth}</g>${sweat}${breath}
  ${[...w].map((ch,i)=>{const on=!!ch;return `<rect x="${x0+i*W+2}" y="212" width="${W-4}" height="54" rx="8" fill="${on?'#fff':'#0d2a3a'}" opacity="${on?1:.28}"/>${on?`<text x="${x0+i*W+W/2}" y="251" text-anchor="middle" font-weight="500" font-family="Fredoka,Nunito,sans-serif" font-size="${Math.min(34,W*.8)}" fill="#0d2a3a">${ch.toUpperCase()}</text>`:''}`}).join('')}
  </g></g></g>
@@ -284,10 +292,12 @@ async function invite(){
 async function board(){
  const want=tab;$('tabDay').setAttribute('aria-pressed',tab==='day');$('tabAll').setAttribute('aria-pressed',tab==='all');$('tabWeek').setAttribute('aria-pressed',tab==='week');
  $('nf').hidden=!ME?.email;$('joinB').hidden=!!ME?.email;$('bmsg').textContent='Loading scores…';$('board').replaceChildren();
- let rows;try{const d=await B.call({action:'board',tab});rows=d.rows;if(!rows)throw 0;badgeList(d.badges)}catch{$('bmsg').textContent=NOTES.offline;return}
+ let rows,crown=[];try{const d=await B.call({action:'board',tab});rows=d.rows;crown=d.crown||[];if(!rows)throw 0;badgeList(d.badges)}catch{$('bmsg').textContent=NOTES.offline;return}
  if(want!==tab)return;
  $('board').replaceChildren(...rows.map(r=>{const li=document.createElement('li');if(r.me)li.className='me';li.dataset.face=who(r.name).i;[['b',r.rank],['span',nm(r.name)+(r.me?' (you)':'')],['em',want==='day'?r.won?r.points+' pts · '+r.used+(r.used===1?' turn':' turns'):'Not solved':`${r.points} pts · ${r.solved} solved`]].forEach(([t,x])=>{const e=document.createElement(t);e.textContent=x;li.append(e)});return li}));adorn();
+ [...$('board').children].forEach((li,i)=>{if(crown.includes(rows[i].name)){const s=li.querySelector('span');s.insertAdjacentHTML('beforeend',' '+ic('crown','crown'));s.title='Last week’s top scorer'}});
  $('bmsg').textContent=rows.length?want==='day'?'Most points wins. Solve it fast, in fewer turns and without hints to score more.':want==='week'?'Points from this week’s daily words. A new week starts Monday.':'Total points from every daily word solved.':want==='day'?'No scores yet today. Finish the daily word to take first place.':want==='week'?'No scores yet this week. Solve today’s word to take first place.':'Nobody has solved a daily word yet.';
+ if(rows.some(r=>crown.includes(r.name)))$('bmsg').textContent+=' The crown marks last week’s top scorer.';
 }
 function scores(){$('nmsg').textContent='';if(document.activeElement!==$('nick'))$('nick').value=nm(ME?.name);const s=ME?.stats||{played:0,won:0,streak:0,best:0};
  $('sd').innerHTML=[['Played',s.played],['Win %',s.played?Math.round(s.won/s.played*100):0],['Streak',s.streak],['Best',s.best]].map((r,i)=>`<div><dt>${ic(['play','check','flame','star'][i])}${r[0]}</dt><dd>${Number(r[1])}</dd></div>`).join('');
@@ -427,7 +437,7 @@ function duelBar(){
 }
 // Under the end card: who won, once both players are done.
 function duelDraw(){
- const d=G?.duel,e=$('duelRes');e.hidden=!d;if(!d)return;
+ const d=G?.duel,e=$('duelRes');e.hidden=!d;$('rematch').hidden=!d?.result;if(!d)return;
  const o=nm(d.opp?.name)||'Your friend';
  if(d.result){const s=d.scores;e.textContent=d.result==='win'?`You win! ${s.you} points to ${s.them}.`:d.result==='lose'?`${o} wins, ${s.them} points to ${s.you}.`:`It’s a draw, ${s.you} points each.`}
  else e.textContent=d.opp?`Waiting for ${o} to finish. This updates by itself.`:'Your friend hasn’t joined yet. Send them the invite.';
@@ -475,6 +485,14 @@ $('duelGo').onclick=async()=>{
 $('duelResume').onclick=async()=>{if(await duelEnter('duel_state')){$('duel').close();scrollTo(0,0)}else dsave('')};
 $('duelJoinF').onsubmit=async e=>{e.preventDefault();if(!$('duelIn').value.trim()){$('duelInfo').textContent='Type the code your friend sent you.';return}
  if(await duelEnter('duel_join')){$('duel').close();scrollTo(0,0)}};
+// Rematch: the same two players, a new word. Starting it follows the same rules as any duel; accepting one is free.
+$('rematch').onclick=async()=>{const code=G?.duel?.code,opp=nm(G?.duel?.opp?.name)||'your friend';if(!code)return;
+ $('rematch').disabled=true;const n=await send({action:'duel_new',rematch:code},true);$('rematch').disabled=false;
+ if(n==='duel_locked'){offer();return}
+ if(n&&n!=='rematch_sent'){note(NOTES[n]||NOTES.failed);return}
+ if(!G?.duel||G.duel.code===code)return;
+ dsave(G.duel.code);scrollTo(0,0);
+ if(n)note(`Rematch sent to ${opp}. They’ll see it in Friends. Start playing!`);else if(!G.duel.opp)duelInvite();else note('Rematch on!')};
 $('duelPlay').onclick=()=>{$('duel').close();$('q').focus()};
 $('duelInv').onclick=()=>{if(G?.duel)duelInvite()};
 $('duelCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('duelLink').value);$('duelCopy').textContent='Copied';setTimeout(()=>$('duelCopy').textContent='Copy link',1600)}catch{$('duelLink').select()}};
