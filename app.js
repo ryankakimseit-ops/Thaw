@@ -196,8 +196,11 @@ function draw(){
  $('log').replaceChildren(...G.log.map(r=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b');li.className='row';s.textContent=r.q;
   const k=r.t==='hint'?['Hint','#0d2a3a','#fff','','bulb']:r.t==='win'?['Got it','#0d2a3a','#fff','','star']:r.t==='time'?['Out of time','#0d2a3a','#fff','','drop']:T[r.t];b.innerHTML=ic(k[4])+k[0];b.style.cssText=`--c:${k[1]};--k:${k[2]}`;li.append(s,b);return li}).reverse());
  $('end').hidden=!over;duelBar();countdown();
+ {const n=ME?.stats?.streak||0;$('streak').hidden=!n;if(n)$('streak').innerHTML=ic('flame')+(n===1?'1-day streak':`${Number(n)}-day streak`)}
  if(over){showBadge(G.badge,G.badges);$('endT').textContent=won?`It was ${word}`:`The word was ${word}`;
   $('endP').textContent=(won?`You melted it in ${G.used} of ${G.max} turns and scored ${G.points} points.`:'Out of turns this time.');duelDraw();
+  const bt=G.mode==='daily'&&won?G.beat:null;$('beat').hidden=!bt;if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today’s word.';
+  $('chal').hidden=G.mode!=='daily';
   $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Play an extra word':'More words'}
 }
 // Time left until the next daily word, 8 am in New York.
@@ -256,12 +259,12 @@ async function invite(){
  account(true);
 }
 async function board(){
- const want=tab;$('tabDay').setAttribute('aria-pressed',tab==='day');$('tabAll').setAttribute('aria-pressed',tab==='all');
+ const want=tab;$('tabDay').setAttribute('aria-pressed',tab==='day');$('tabAll').setAttribute('aria-pressed',tab==='all');$('tabWeek').setAttribute('aria-pressed',tab==='week');
  $('nf').hidden=!ME?.email;$('joinB').hidden=!!ME?.email;$('bmsg').textContent='Loading scores…';$('board').replaceChildren();
  let rows;try{const d=await B.call({action:'board',tab});rows=d.rows;if(!rows)throw 0;badgeList(d.badges)}catch{$('bmsg').textContent=NOTES.offline;return}
  if(want!==tab)return;
  $('board').replaceChildren(...rows.map(r=>{const li=document.createElement('li');if(r.me)li.className='me';li.dataset.face=who(r.name).i;[['b',r.rank],['span',nm(r.name)+(r.me?' (you)':'')],['em',want==='day'?r.won?r.points+' pts · '+r.used+(r.used===1?' turn':' turns'):'Not solved':`${r.points} pts · ${r.solved} solved`]].forEach(([t,x])=>{const e=document.createElement(t);e.textContent=x;li.append(e)});return li}));adorn();
- $('bmsg').textContent=rows.length?want==='day'?'Most points wins. Solve it fast, in fewer turns and without hints to score more.':'Total points from every daily word solved.':want==='day'?'No scores yet today. Finish the daily word to take first place.':'Nobody has solved a daily word yet.';
+ $('bmsg').textContent=rows.length?want==='day'?'Most points wins. Solve it fast, in fewer turns and without hints to score more.':want==='week'?'Points from this week’s daily words. A new week starts Monday.':'Total points from every daily word solved.':want==='day'?'No scores yet today. Finish the daily word to take first place.':want==='week'?'No scores yet this week. Solve today’s word to take first place.':'Nobody has solved a daily word yet.';
 }
 function scores(){$('nmsg').textContent='';if(document.activeElement!==$('nick'))$('nick').value=nm(ME?.name);const s=ME?.stats||{played:0,won:0,streak:0,best:0};
  $('sd').innerHTML=[['Played',s.played],['Win %',s.played?Math.round(s.won/s.played*100):0],['Streak',s.streak],['Best',s.best]].map((r,i)=>`<div><dt>${ic(['play','check','flame','star'][i])}${r[0]}</dt><dd>${Number(r[1])}</dd></div>`).join('');
@@ -345,7 +348,11 @@ function welcome(){
  if(who(ME.name).i<0){asked=true;profile();$('pick').addEventListener('close',profilePage,{once:true})}else profilePage();
 }
 $('mfr').onclick=()=>{$('me').close();friendsOpen()};
-$('tabDay').onclick=()=>{tab='day';board()};$('tabAll').onclick=()=>{tab='all';board()};
+$('tabDay').onclick=()=>{tab='day';board()};$('tabAll').onclick=()=>{tab='all';board()};$('tabWeek').onclick=()=>{tab='week';board()};
+// Sends a friend the score to beat, never the word.
+$('chal').onclick=async()=>{const text=G.over==='won'?`I scored ${G.points||0} points on today’s Thaw in ${G.used} ${G.used===1?'turn':'turns'}. Think you can beat me?`:'Today’s Thaw word beat me. Think you can melt it?',url=window.THAW_BACKEND?'':location.origin;
+ if(navigator.share){try{await navigator.share({title:'Thaw',text,...(url&&{url})});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(url?text+' '+url:text);$('chalT').textContent='Copied. Paste it to a friend';setTimeout(()=>$('chalT').textContent='Challenge a friend',2400)}catch{note(text+' '+url)}};
 $('copy').onclick=async()=>{const s=`Thaw ${G.mode==='daily'?'No. '+(G.day+1):G.mode==='duel'?'duel':'extra word'}: ${G.over==='won'?G.used:'X'}/${G.max} · ${G.points||0} pts${G.badge?` ${BADGES[G.badge][2]} ${BADGES[G.badge][0]}`:''}\n`+G.log.map(r=>r.t==='win'?'💧':r.t==='hint'?'💡':r.t==='time'?'⏰':T[r.t][3]).join('')+(window.THAW_BACKEND?'':'\n'+location.origin);
  try{await navigator.clipboard.writeText(s);$('copyT').textContent='Copied';setTimeout(()=>$('copyT').textContent='Copy result',1600)}catch{note(s)}};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
