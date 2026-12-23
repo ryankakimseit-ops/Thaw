@@ -195,12 +195,12 @@ function draw(){
  $('tips').hidden=!!G.log.length||over;timerSync();
  $('log').replaceChildren(...G.log.map(r=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b');li.className='row';s.textContent=r.q;
   const k=r.t==='hint'?['Hint','#0d2a3a','#fff','','bulb']:r.t==='win'?['Got it','#0d2a3a','#fff','','star']:r.t==='time'?['Out of time','#0d2a3a','#fff','','drop']:T[r.t];b.innerHTML=ic(k[4])+k[0];b.style.cssText=`--c:${k[1]};--k:${k[2]}`;li.append(s,b);return li}).reverse());
- $('end').hidden=!over;duelBar();countdown();
+ $('end').hidden=!over;duelBar();countdown();shrinkScene(over);
  {const n=ME?.stats?.streak||0;$('streak').hidden=!n;if(n)$('streak').innerHTML=ic('flame')+(n===1?'1-day streak':`${Number(n)}-day streak`)}
  if(over){showBadge(G.badge,G.badges);$('endT').textContent=won?`It was ${word}`:`The word was ${word}`;
   $('endP').textContent=(won?`You melted it in ${G.used} of ${G.max} turns and scored ${G.points} points.`:'Out of turns this time.');duelDraw();
   const bt=G.mode==='daily'&&won?G.beat:null;$('beat').hidden=!bt;if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today’s word.';
-  $('chal').hidden=G.mode!=='daily';remindDraw();
+  $('chal').hidden=G.mode!=='daily';$('seeB').classList.toggle('main',G.mode!=='daily');remindDraw();
   $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Play an extra word':'More words'}
 }
 // Time left until the next daily word, 8 am in New York.
@@ -226,7 +226,22 @@ async function ask(text){
  SFX.send();const before=G.used,pb=G.badge,n=await send(turn({action:'ask',text,left:Math.max(0,Math.round((dl-Date.now())/1000))}),true);note(NOTES[n]);
  if(G.used!==before){$('q').value='';SFX.answer(G.log[G.log.length-1]);if(G.over==='lost')setTimeout(SFX.lose,450)}
  if(G.badge&&G.badge!==pb&&G.used!==before)fx(G.badge);
+ if(G.used!==before){lightScale(G.log[G.log.length-1].t);
+  if(G.over==='won'&&G.mode==='daily'&&MILESTONES.includes(ME?.stats?.streak)){const days=ME.stats.streak;setTimeout(()=>milestone(days),1200)}}
  if(!G.over)$('q').focus();
+}
+// On a phone the ice shrinks once the round is over, so the score is in view. A fresh finish gets to watch the melt first.
+let shrinking=0,wasOver=null;
+function shrinkScene(over){
+ if(!over){clearTimeout(shrinking);shrinking=0;document.body.classList.remove('done')}
+ else if(!shrinking)shrinking=setTimeout(()=>document.body.classList.add('done'),wasOver===false?3200:1);
+ wasOver=over}
+// The block of the temperature bar that matches the newest answer pulses.
+function lightScale(t){const e=typeof t==='number'&&$('scale').children[t];if(!e)return;e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),1900)}
+const MILESTONES=[3,7,30];
+function milestone(days){
+ const b=document.createElement('div');b.className='mile';b.setAttribute('role','status');b.innerHTML=ic('flame')+`${Number(days)}-day streak!`;document.body.append(b);setTimeout(()=>b.remove(),3800);
+ for(let i=0;i<90;i++){const e=document.createElement('i');e.className='conf';e.setAttribute('aria-hidden','true');e.style.cssText=`left:${Math.random()*100}vw;background:${['#bfeaff','#7fd0ea','#ffffff','#ffc94d'][i%4]};--x:${Math.random()*160-80}px;--r:${Math.random()*1400-700}deg;animation:conf ${1.8+Math.random()*1.8}s ${Math.random()*.7}s ease-in both`;document.body.append(e);setTimeout(()=>e.remove(),4400)}
 }
 async function extra(){
  if(!ME?.unlimited)return offer();
@@ -379,7 +394,7 @@ $('chal').onclick=async()=>{const text=G.over==='won'?`I scored ${G.points||0} p
  if(navigator.share){try{await navigator.share({title:'Thaw',text,...(url&&{url})});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(url?text+' '+url:text);$('chalT').textContent='Copied. Paste it to a friend';setTimeout(()=>$('chalT').textContent='Challenge a friend',2400)}catch{note(text+' '+url)}};
 $('copy').onclick=async()=>{const s=`Thaw ${G.mode==='daily'?'No. '+(G.day+1):G.mode==='duel'?'duel':'extra word'}: ${G.over==='won'?G.used:'X'}/${G.max} · ${G.points||0} pts${G.badge?` ${BADGES[G.badge][2]} ${BADGES[G.badge][0]}`:''}\n`+G.log.map(r=>r.t==='win'?'💧':r.t==='hint'?'💡':r.t==='time'?'⏰':T[r.t][3]).join('')+(window.THAW_BACKEND?'':'\n'+location.origin);
- try{await navigator.clipboard.writeText(s);$('copyT').textContent='Copied';setTimeout(()=>$('copyT').textContent='Copy result',1600)}catch{note(s)}};
+ try{await navigator.clipboard.writeText(s);$('copyT').textContent='Copied';setTimeout(()=>$('copyT').textContent='Copy',1600)}catch{note(s)}};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('scale').innerHTML=T.map(t=>`<span style="--c:${t[1]};--k:${t[2]}">${ic(t[4])}${t[0]}</span>`).join('');
 ['Is it bigger than a toaster?','Would you see one every day?','Is it soft?'].forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);$('tips').append(b)});
