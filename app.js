@@ -197,7 +197,7 @@ function draw(){
   const k=r.t==='hint'?['Hint','#0d2a3a','#fff','','bulb']:r.t==='win'?['Got it','#0d2a3a','#fff','','star']:r.t==='time'?['Out of time','#0d2a3a','#fff','','drop']:T[r.t];b.innerHTML=ic(k[4])+k[0];b.style.cssText=`--c:${k[1]};--k:${k[2]}`;li.append(s,b);return li}).reverse());
  $('end').hidden=!over;duelBar();countdown();
  if(over){showBadge(G.badge,G.badges);$('endT').textContent=won?`It was ${word}`:`The word was ${word}`;
-  $('endP').textContent=(won?`You melted it in ${G.used} of ${G.max} turns and scored ${G.points} points.`:'Out of turns this time.')+(G.mode==='daily'?' A new word freezes over at 8 am Eastern.':'');duelDraw();
+  $('endP').textContent=(won?`You melted it in ${G.used} of ${G.max} turns and scored ${G.points} points.`:'Out of turns this time.');duelDraw();
   $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Play an extra word':'More words'}
 }
 // Time left until the next daily word, 8 am in New York.
@@ -261,7 +261,7 @@ async function board(){
  let rows;try{const d=await B.call({action:'board',tab});rows=d.rows;if(!rows)throw 0;badgeList(d.badges)}catch{$('bmsg').textContent=NOTES.offline;return}
  if(want!==tab)return;
  $('board').replaceChildren(...rows.map(r=>{const li=document.createElement('li');if(r.me)li.className='me';li.dataset.face=who(r.name).i;[['b',r.rank],['span',nm(r.name)+(r.me?' (you)':'')],['em',want==='day'?r.won?r.points+' pts · '+r.used+(r.used===1?' turn':' turns'):'Not solved':`${r.points} pts · ${r.solved} solved`]].forEach(([t,x])=>{const e=document.createElement(t);e.textContent=x;li.append(e)});return li}));adorn();
- $('bmsg').textContent=rows.length?want==='day'?'Most points wins. Fewer turns means more points.':'Total points from every daily word solved.':want==='day'?'No scores yet today. Finish the daily word to take first place.':'Nobody has solved a daily word yet.';
+ $('bmsg').textContent=rows.length?want==='day'?'Most points wins. Solve it fast, in fewer turns and without hints to score more.':'Total points from every daily word solved.':want==='day'?'No scores yet today. Finish the daily word to take first place.':'Nobody has solved a daily word yet.';
 }
 function scores(){$('nmsg').textContent='';if(document.activeElement!==$('nick'))$('nick').value=nm(ME?.name);const s=ME?.stats||{played:0,won:0,streak:0,best:0};
  $('sd').innerHTML=[['Played',s.played],['Win %',s.played?Math.round(s.won/s.played*100):0],['Streak',s.streak],['Best',s.best]].map((r,i)=>`<div><dt>${ic(['play','check','flame','star'][i])}${r[0]}</dt><dd>${Number(r[1])}</dd></div>`).join('');
@@ -508,10 +508,14 @@ const CARD_TIERS=['#123c8c','#2469b0','#9ad7e0','#ffc94d','#f58438','#b81219'],C
 function cardCanvas(d){
  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F='Fredoka,Nunito,system-ui,sans-serif';
  const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
- const g=x.createLinearGradient(0,0,0,H);if(d.won){g.addColorStop(0,'#e6f8fd');g.addColorStop(1,'#9ad7e0')}else{g.addColorStop(0,'#3a78b8');g.addColorStop(1,'#123c8c')}
+ // Dark navy for every card. Solving it in 3 turns or fewer lights it up in gold.
+ const gold=d.won&&d.used<=3;
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#14294f');g.addColorStop(1,'#060d1f');
  x.fillStyle=g;x.fillRect(0,0,W,H);
- const ink=d.won?'#0d2a3a':'#fff';
- x.fillStyle=d.won?'#ffffff88':'#ffffff22';[[120,140,60],[940,200,36],[80,640,28],[990,700,48],[200,1180,34],[900,1240,52]].forEach(p=>{x.beginPath();x.arc(p[0],p[1],p[2],0,7);x.fill()});
+ const glow=x.createRadialGradient(W/2,560,60,W/2,560,620);glow.addColorStop(0,gold?'rgba(255,200,60,.62)':'rgba(90,170,255,.28)');glow.addColorStop(.5,gold?'rgba(255,170,30,.2)':'rgba(90,170,255,.08)');glow.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=glow;x.fillRect(0,0,W,H);
+ if(gold){x.save();rr(28,28,W-56,H-56,48);x.strokeStyle='#ffd23f';x.lineWidth=8;x.shadowColor='#ffb300';x.shadowBlur=46;x.stroke();x.stroke();x.restore()}
+ const ink='#fff';
+ x.fillStyle='#ffffff14';[[120,140,60],[940,200,36],[80,640,28],[990,700,48],[200,1180,34],[900,1240,52]].forEach(p=>{x.beginPath();x.arc(p[0],p[1],p[2],0,7);x.fill()});
  // Title, drawn as thick rounded letters
  x.save();x.translate(240,50);x.scale(1.7,1.7);x.lineCap='round';x.lineJoin='round';
  [['M8 14H62M35 14V78',16],['M14 6V78M14 52C14 34 56 34 56 52V78',101],['M10 58a20 20 0 1 0 40 0a20 20 0 1 0-40 0M50 38V78',186],['M6 36L20 78L35 48L50 78L64 36',271]].forEach(l=>{x.save();x.translate(l[1],12);const p=new Path2D(l[0]);x.strokeStyle='#0d2a3a';x.lineWidth=26;x.stroke(p);x.strokeStyle='#fff';x.lineWidth=13;x.stroke(p);x.restore()});
@@ -519,9 +523,9 @@ function cardCanvas(d){
  x.textAlign='center';x.fillStyle=ink;x.font='600 46px '+F;x.fillText(d.title,W/2,290);
  // Cube
  const cx=540,cy=560,S=360;
- x.fillStyle=d.won?'#7fd0ea':'#0b2a6b';x.beginPath();x.ellipse(cx,cy+S/2+24,S*.62,26,0,0,7);x.fill();
+ x.fillStyle='#02060f99';x.beginPath();x.ellipse(cx,cy+S/2+24,S*.62,26,0,0,7);x.fill();
  const cg=x.createLinearGradient(0,cy-S/2,0,cy+S/2);cg.addColorStop(0,'#f4feff');cg.addColorStop(1,'#a9e3f5');
- rr(cx-S/2,cy-S/2,S,S,100);x.fillStyle=cg;x.fill();x.lineWidth=14;x.strokeStyle='#fff';x.stroke();
+ rr(cx-S/2,cy-S/2,S,S,100);x.save();x.shadowColor=gold?'#ffc233':'#6fc3ff';x.shadowBlur=gold?90:40;x.fillStyle=cg;x.fill();x.restore();x.lineWidth=14;x.strokeStyle=gold?'#ffe38a':'#fff';x.stroke();
  x.strokeStyle='#fff';x.lineWidth=16;x.lineCap='round';x.beginPath();x.moveTo(cx-S/2+40,cy-S/2+110);x.quadraticCurveTo(cx-S/2+34,cy-S/2+58,cx-S/2+84,cy-S/2+44);x.stroke();
  const ey=cy-10;x.fillStyle=d.won?'#ff9fb8':'#9fc8ff';x.globalAlpha=.7;[cx-100,cx+100].forEach(px=>{x.beginPath();x.ellipse(px,ey+62,34,20,0,0,7);x.fill()});x.globalAlpha=1;
  x.strokeStyle='#0d2a3a';x.lineWidth=11;x.lineCap='round';
@@ -532,17 +536,17 @@ function cardCanvas(d){
   x.fillStyle='#bfeaf8';x.strokeStyle='#6dc4e6';x.lineWidth=5;x.beginPath();x.moveTo(cx+104,ey+36);x.quadraticCurveTo(cx+80,ey+80,cx+104,ey+90);x.quadraticCurveTo(cx+128,ey+80,cx+104,ey+36);x.fill();x.stroke();x.strokeStyle='#0d2a3a'}
 
  // Score
- x.font='700 150px '+F;if(d.won){x.lineJoin='round';x.lineWidth=14;x.strokeStyle='#0d2a3a';x.strokeText(d.pts+' pts',W/2,900);const tg=x.createLinearGradient(0,790,0,910);tg.addColorStop(0,'#fff6c2');tg.addColorStop(.5,'#ffd23f');tg.addColorStop(1,'#ff9f1c');x.fillStyle=tg}else x.fillStyle=ink;x.fillText(d.won?d.pts+' pts':'Not this time',W/2,900);x.fillStyle=ink;
+ x.font='700 150px '+F;if(d.won){x.lineJoin='round';x.lineWidth=14;x.strokeStyle='#0d2a3a';x.strokeText(d.pts+' pts',W/2,900);if(gold){x.shadowColor='#ffb300';x.shadowBlur=50}const tg=x.createLinearGradient(0,790,0,910);tg.addColorStop(0,'#fff6c2');tg.addColorStop(.5,'#ffd23f');tg.addColorStop(1,'#ff9f1c');x.fillStyle=tg}else x.fillStyle=ink;x.fillText(d.won?d.pts+' pts':'Not this time',W/2,900);x.shadowBlur=0;x.fillStyle=ink;
  x.font='600 52px '+F;x.fillText((d.won?d.used:'X')+'/'+d.max+' turns',W/2,972);
  if(d.badge){x.font='700 40px '+F;const bw=x.measureText(d.badge).width+80;rr(W/2-bw/2,1004,bw,72,36);x.fillStyle='#ffc233';x.fill();x.lineWidth=5;x.strokeStyle='#3a1d00';x.stroke();x.fillStyle='#3a1d00';x.fillText(d.badge,W/2,1054)}
  // Temperature row
  const n=Math.min(d.seq.length,9),sz=n>7?74:88,gap=14,tw=n*sz+(n-1)*gap;let sx=(W-tw)/2;
- d.seq.slice(0,n).forEach(t=>{rr(sx,1120,sz,sz,20);x.fillStyle=typeof t==='number'?(d.won?CARD_TIERS:CARD_LOST)[t]:t==='win'?'#ffd84d':t==='hint'?'#fff3c4':'#8a97a3';x.fill();x.lineWidth=5;x.strokeStyle=d.won?'#0d2a3a':'#fff';x.stroke();sx+=sz+gap});
+ d.seq.slice(0,n).forEach(t=>{rr(sx,1120,sz,sz,20);x.fillStyle=typeof t==='number'?(d.won?CARD_TIERS:CARD_LOST)[t]:t==='win'?'#ffd84d':t==='hint'?'#fff3c4':'#8a97a3';x.fill();x.lineWidth=5;x.strokeStyle='#ffffffcc';x.stroke();sx+=sz+gap});
  x.fillStyle=ink;x.font='600 38px '+F;x.fillText(d.where||'Can you melt it too?',W/2,1280);
  // Shine: a glossy sheen across the whole card and a few sparkles
- const sh=x.createLinearGradient(0,0,W,H);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.38,'rgba(255,255,255,0)');sh.addColorStop(.48,'rgba(255,255,255,.38)');sh.addColorStop(.52,'rgba(255,255,255,.5)');sh.addColorStop(.58,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=sh;x.fillRect(0,0,W,H);
- const star=(px,py,r)=>{x.save();x.translate(px,py);x.fillStyle='#fff';x.shadowColor='#bff3ff';x.shadowBlur=r;x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rad=i%2?r*.28:r;x.lineTo(Math.cos(a)*rad,Math.sin(a)*rad)}x.closePath();x.fill();x.restore()};
- [[250,420,34],[840,380,26],[800,690,40],[215,760,24],[600,250,22],[930,930,28],[160,1000,30]].forEach(s=>star(s[0],s[1],s[2]));
+ const sh=x.createLinearGradient(0,0,W,H);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.38,'rgba(255,255,255,0)');sh.addColorStop(.48,'rgba(255,255,255,.07)');sh.addColorStop(.52,'rgba(255,255,255,.1)');sh.addColorStop(.58,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=sh;x.fillRect(0,0,W,H);
+ const star=(px,py,r)=>{x.save();x.translate(px,py);x.fillStyle=gold?'#ffe38a':'#fff';x.shadowColor=gold?'#ffb300':'#bff3ff';x.shadowBlur=r;x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rad=i%2?r*.28:r;x.lineTo(Math.cos(a)*rad,Math.sin(a)*rad)}x.closePath();x.fill();x.restore()};
+ [[250,420,34],[840,380,26],[800,690,40],[215,760,24],[800,250,22],[930,930,28],[160,1000,30]].forEach(s=>star(s[0],s[1],s[2]));
  return c;
 }
 function openCard(d){
