@@ -353,8 +353,8 @@ $('pf').onsubmit=async e=>{e.preventDefault();const name=$('pn').value.trim();if
 function profileDraw(){
  const w=who(ME?.name),f=FACES[w.i],s=ME?.stats||{},fr=FR?.list?.filter(x=>x.status==='friend');
  $('mface').innerHTML=f?f[1]:FACES[0][1];$('mname').textContent=w.n||'No username yet';$('memail').textContent=ME?.email||'';
- const duels=fr?fr.reduce((n,x)=>n+(x.record?.w||0),0):'–';
- $('mstats').replaceChildren(...[['Friends',fr?fr.length:'–'],['Words played',s.played||0],['Solved',s.played?Math.round((s.won||0)/s.played*100)+'%':'–'],['Streak',s.streak||0],['Best streak',s.best||0],['Duel wins',duels]].map(([k,v])=>{const d=document.createElement('div'),a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;d.append(b,a);return d}));
+ const d=FR?.duels,duels=d?`${d.w}–${d.l}–${d.d}`:'–';
+ $('mstats').replaceChildren(...[['Friends',fr?fr.length:'–'],['Words played',s.played||0],['Solved',s.played?Math.round((s.won||0)/s.played*100)+'%':'–'],['Streak',s.streak||0],['Best streak',s.best||0],['Duels W–L–T',duels]].map(([k,v])=>{const d=document.createElement('div'),a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;d.append(b,a);return d}));
  $('mcode').textContent=FR?.code?`Your friend code: ${FR.code}`:'';
  $('mplan').textContent=`Plan: ${ME?.all?'Thaw Unlimited':ME?.unlimited&&ME?.duels?'Extra words and Duels':ME?.unlimited?'Extra words':ME?.duels?'Duels':'free, one word a day'}`;
  $('out').hidden=false;$('prof').hidden=false;$('manage').hidden=!ME?.subscribed;
