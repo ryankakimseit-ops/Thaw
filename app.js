@@ -200,7 +200,7 @@ function draw(){
  if(over){showBadge(G.badge,G.badges);$('endT').textContent=won?`It was ${word}`:`The word was ${word}`;
   $('endP').textContent=(won?`You melted it in ${G.used} of ${G.max} turns and scored ${G.points} points.`:'Out of turns this time.');duelDraw();
   const bt=G.mode==='daily'&&won?G.beat:null;$('beat').hidden=!bt;if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today’s word.';
-  $('chal').hidden=G.mode!=='daily';
+  $('chal').hidden=G.mode!=='daily';remindDraw();
   $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Play an extra word':'More words'}
 }
 // Time left until the next daily word, 8 am in New York.
@@ -349,6 +349,31 @@ function welcome(){
 }
 $('mfr').onclick=()=>{$('me').close();friendsOpen()};
 $('tabDay').onclick=()=>{tab='day';board()};$('tabAll').onclick=()=>{tab='all';board()};$('tabWeek').onclick=()=>{tab='week';board()};
+// Reminders: a notification on this device when a new word is out, and in the evening if a streak is about to end.
+const canPush=!!(navigator.serviceWorker&&window.PushManager&&window.Notification);
+// iPhones only allow notifications once Thaw is on the home screen.
+const iosTab=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
+let remindSub=null,remindBusy=false;
+function remindDraw(){$('remind').hidden=!(canPush||iosTab)||G?.mode!=='daily';$('remind').textContent=remindSub?'Turn off reminders':'Remind me tomorrow';$('remind').disabled=remindBusy}
+const keyBytes=k=>Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function remindLoad(){
+ if(!canPush)return;
+ try{const reg=await navigator.serviceWorker.getRegistration();remindSub=await reg?.pushManager.getSubscription()||null;
+  if(remindSub&&Notification.permission==='granted')await B.call({action:'remind_on',sub:remindSub.toJSON()});remindDraw()}catch(e){console.error(e)}
+}
+$('remind').onclick=async()=>{const m=$('rmsg');
+ if(iosTab){m.textContent='On iPhone: tap the Share button, then “Add to Home Screen”. Open Thaw from there and press Remind me.';return}
+ remindBusy=true;remindDraw();m.textContent='';
+ try{
+  if(remindSub){await B.call({action:'remind_off',endpoint:remindSub.endpoint},true);await remindSub.unsubscribe();remindSub=null;m.textContent='Reminders are off.'}
+  else if(await Notification.requestPermission()!=='granted')m.textContent='Notifications are blocked for Thaw. Allow them in your browser’s settings, then try again.';
+  else{const {key}=await B.call({action:'remind_key'},true);if(!key)throw new Error('no key');
+   await navigator.serviceWorker.register('sw.js');const reg=await navigator.serviceWorker.ready;
+   const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(key)}),d=await B.call({action:'remind_on',sub:sub.toJSON()},true);
+   if(!d.on){await sub.unsubscribe();throw new Error('not saved')}
+   remindSub=sub;m.textContent='You’ll hear from us at 8 am Eastern, and at 8 pm if your streak is about to end.'}
+ }catch(e){console.error(e);m.textContent='That didn’t work. Try again in a moment.'}
+ remindBusy=false;remindDraw()};
 // Sends a friend the score to beat, never the word.
 $('chal').onclick=async()=>{const text=G.over==='won'?`I scored ${G.points||0} points on today’s Thaw in ${G.used} ${G.used===1?'turn':'turns'}. Think you can beat me?`:'Today’s Thaw word beat me. Think you can melt it?',url=window.THAW_BACKEND?'':location.origin;
  if(navigator.share){try{await navigator.share({title:'Thaw',text,...(url&&{url})});return}catch(e){if(e&&e.name==='AbortError')return}}
@@ -492,7 +517,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)friendsLoa
  addEventListener('pageshow',e=>{if(e.persisted){clearTimeout(gwait);$('emsg').textContent=''}});
  let gwait;
  const load=async()=>{const n=await send({action:'state',mode});if(n==='offline'&&!G)$('say').textContent=NOTES.offline};
- await load();friendsLoad();
+ await load();friendsLoad();remindLoad();
  {const m=/^#duel=([A-Za-z0-9]{6})$/.exec(location.hash);
   if(m){history.replaceState(null,'',location.pathname);const n=await send({action:'duel_join',code:m[1]},true);if(n)note(NOTES[n]||NOTES.failed);else if(G?.mode==='duel')dsave(G.duel.code)}
   else if(dget()){const n=await send({action:'duel_state',code:dget()});if(n==='noduel')dsave('');if(G?.mode==='duel'&&G.over)await send({action:'state'})}}

@@ -168,7 +168,7 @@ html[data-mode=dark] #bl>div,html[data-mode=dark] #sd>div{background:#183550}
 @keyframes shn{0%,30%{transform:translateX(-130%)}70%,100%{transform:translateX(130%)}}
 #board li{flex-wrap:wrap;row-gap:2px}#board span{flex:1 1 auto;overflow-wrap:break-word}#board em{margin-left:auto;white-space:nowrap}
 #bl small{font-size:12px;line-height:1.25}#bl em{white-space:nowrap}
-@media(max-width:480px){#end>div:not(#badge){display:grid;grid-template-columns:1fr 1fr;gap:8px}#end>div:not(#badge) button{width:100%;padding:0 8px;font-size:15px;white-space:nowrap}#end #seeB,#end #chal,#end #again{grid-column:1/-1}}
+@media(max-width:480px){#end>div:not(#badge){display:grid;grid-template-columns:1fr 1fr;gap:8px}#end>div:not(#badge) button{width:100%;padding:0 8px;font-size:15px;white-space:nowrap}#end #seeB,#end #chal,#end #remind,#end #again{grid-column:1/-1}}
 header,claude-header{max-width:1160px;margin-left:auto;margin-right:auto}
 #card>div:last-child{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 .pend b{background:#0d2a3a!important;color:#fff!important;animation:pd .9s ease-in-out infinite}.pend span{opacity:.7}@keyframes pd{50%{opacity:.35}}
@@ -183,7 +183,7 @@ header,claude-header{max-width:1160px;margin-left:auto;margin-right:auto}
 #intro ul{margin:0;padding:14px 16px 14px 34px;max-width:360px;text-align:left;font:700 15px/1.35 Nunito,system-ui,sans-serif;background:#ffffff14;border-radius:16px;opacity:0;animation:iup .6s ease-out 1.9s forwards}#intro li+li{margin-top:6px}#intro li b{color:#ffd23f}
 @media(max-height:760px){#intro{gap:12px}#intro svg.ic{width:min(36vw,140px)}#intro .lg{width:min(56vw,220px)}}
 #duelGo{background:#ffc94d;border-color:#ffc94d;color:#3a1d00}
-#streak{display:flex;align-items:center;gap:6px;width:fit-content;margin:0 auto 10px;padding:5px 14px;border-radius:999px;background:#ffc94d;color:#3a1d00;font-weight:800;font-size:15px}#streak[hidden],#chal[hidden]{display:none}#beat{font-weight:800}
+#streak{display:flex;align-items:center;gap:6px;width:fit-content;margin:0 auto 10px;padding:5px 14px;border-radius:999px;background:#ffc94d;color:#3a1d00;font-weight:800;font-size:15px}#streak[hidden],#chal[hidden],#remind[hidden]{display:none}#rmsg{font-weight:700;font-size:15px}#rmsg:empty{display:none}#beat{font-weight:800}
 #tabs button{white-space:nowrap}
 #intro:focus{outline:none}#intro:focus-visible small{box-shadow:0 0 0 3px #7fd8ff}
 #intro small{opacity:0;font-weight:800;font-size:17px;color:#e8f4fa;border:2px solid #e8f4fa;border-radius:999px;padding:11px 28px;animation:iup .6s ease-out 2.2s forwards}
@@ -269,7 +269,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <div id="under"><span id="left"></span><button id="clueB"><svg class="ic"><use href="#i-bulb"/></svg>Get a clue (costs 2)</button><button id="hint"><svg class="ic"><use href="#i-letter"/></svg>Get a letter (costs 2)</button></div>
 <p id="msg" role="status"></p>
 <button id="swap" hidden></button>
-<div id="end" hidden><div id="badge" hidden><b id="badgeT"></b><span id="badgeP"></span></div><h2 id="endT"></h2><p id="endP"></p><p id="beat" hidden></p><p id="next" hidden></p><p id="duelRes" hidden></p><div><button class="main" id="seeB"><svg class="ic"><use href="#i-trophy"/></svg>See the leaderboard</button><button id="chal" hidden><svg class="ic"><use href="#i-duel"/></svg><span id="chalT">Challenge a friend</span></button><button id="copy"><svg class="ic"><use href="#i-copy"/></svg><span id="copyT">Copy result</span></button><button id="cardB"><svg class="ic"><use href="#i-share"/></svg>Share card</button><button id="again">More words</button></div></div>
+<div id="end" hidden><div id="badge" hidden><b id="badgeT"></b><span id="badgeP"></span></div><h2 id="endT"></h2><p id="endP"></p><p id="beat" hidden></p><p id="next" hidden></p><p id="duelRes" hidden></p><div><button class="main" id="seeB"><svg class="ic"><use href="#i-trophy"/></svg>See the leaderboard</button><button id="chal" hidden><svg class="ic"><use href="#i-duel"/></svg><span id="chalT">Challenge a friend</span></button><button id="remind" hidden>Remind me tomorrow</button><button id="copy"><svg class="ic"><use href="#i-copy"/></svg><span id="copyT">Copy result</span></button><button id="cardB"><svg class="ic"><use href="#i-share"/></svg>Share card</button><button id="again">More words</button></div><p id="rmsg" role="status"></p></div>
 <div id="tips"><p>Need a first question?</p></div>
 <div id="ideas" hidden><button id="ideasB" type="button" aria-expanded="false" aria-controls="ideasL">Need ideas?</button><div id="ideasL" hidden></div></div>
 <ol id="log"></ol>
