@@ -284,6 +284,16 @@ body:has(#intro){background:#0b2038}
 #social{margin-top:24px}
 /* game mode, while a round is being played */
 body.playing header nav button:not(#sndB),body.playing #streak,body.playing #foot{display:none}
+/* badges on the result: a quiet line, not a banner */
+#end #badge{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 22px;padding:0;background:none;box-shadow:none;animation:none;border-radius:0;color:#b9d3e2}
+#end #badge[hidden]{display:none}
+#end #badge::after{display:none}
+#end #badge b{font-size:19px;color:var(--bc,#e8f4fa)}
+#end #badge span{font-size:13px;margin:0;font-weight:600;text-align:center}
+#end #badge.D{--bc:#ffd84d}
+#end #badge.P{--bc:#d9b8ff}
+#end #badge.S{--bc:#ff9a92}
+#end #badge.L{--bc:#ffb071}
 </style>
 </head>
 <body>
