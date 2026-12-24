@@ -60,7 +60,7 @@ function realBackend(){
   // That Google account already has a Thaw account: sign in to it instead of linking.
   resume(){if(!/error_code=(identity_already_exists|email_exists)/.test(location.search+location.hash))return;history.replaceState(null,'',here);sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:here}})},
   signOut:()=>sb.auth.signOut(),
-  onChange:f=>sb.auth.onAuthStateChange(e=>{if(e==='SIGNED_IN'||e==='SIGNED_OUT'||e==='USER_UPDATED')setTimeout(f)}),
+  onChange:f=>{let id;sb.auth.onAuthStateChange((e,s)=>{const now=s?.user?.id||'',same=now===id;id=now;if(e==='USER_UPDATED'||!same&&(e==='SIGNED_IN'||e==='SIGNED_OUT'))setTimeout(f)})},
  };
 }
 
@@ -93,7 +93,7 @@ function adorn(){[...$('board').children].forEach(li=>{const b=li.firstChild,n=+
  const a=document.createElement('i');a.className='av';a.textContent=[...nm][0].toUpperCase();a.style.background=`hsl(${Math.abs([...nm].reduce((h,c)=>h*31+c.charCodeAt(0)|0,7))%360} 55% 42%)`;const f=FACES[li.dataset.face];if(f){a.innerHTML=f[1];a.style.background=''}li.insertBefore(a,li.children[1])})}
 const share=(k,s)=>s&&s.total?`${s[k]&&s[k]/s.total<.01?'Under 1':Math.round((s[k]||0)/s.total*100)}%`:'';
 function showBadge(k,s){const e=$('badge');e.hidden=!k;if(!k)return;e.className=k;$('badgeT').innerHTML=ic(BADGES[k][3])+BADGES[k][0];
- $('badgeP').textContent=BADGES[k][1]+(s?.total?`. ${share(k,s)} of players got this today (${s[k]||0} of ${s.total}).`:'.')}
+ $('badgeP').textContent=BADGES[k][1]+(s?.total?`. ${share(k,s)} of players got this today.`:'.')}
 function badgeList(s){$('bl').innerHTML=Object.entries(BADGES).map(([k,b])=>`<div><i class="bi ${k}">${ic(b[3])}</i><span><b>${b[0]}</b><small>${b[1]}</small></span><em>${share(k,s)||'–'}</em></div>`).join('')}
 function fx(k){
  if(k==='D'){confetti();return}
@@ -127,7 +127,7 @@ function scene(){
  const w=G.letters,ts=G.log.filter(r=>typeof r.t==='number').map(r=>r.t),won=G.over==='won',cur=ts.at(-1);
  const m=won?6:cur??0,k=m>=4?8:5,top=52+m*(m>=4?14:11),n=w.length,W=Math.min(46,372/n),x0=320-W*n/2,ey=top+52,c=won?5:cur;
  // Everyone sees the same scene on the same day. Extra words each get their own.
- const all=window.THAW_SCENES,pick=G.mode==='daily'?G.day:parseInt(String(G.id).slice(0,6),16)||0,S=all[((pick%all.length)+all.length)%all.length];
+ const all=window.THAW_SCENES,pick=G.mode==='daily'||G.mode==='bonus'?G.day+((G.n||1)-1)*3:parseInt(String(G.id).slice(0,6),16)||0,S=all[((pick%all.length)+all.length)%all.length];
  const eye=x=>c===0?`<path d="M${x-14} ${ey-8}l14 8l-14 8" />`:c>=4&&!won?`<circle cx="${x}" cy="${ey}" r="13" fill="#0d2a3a"/><circle cx="${x+4}" cy="${ey-5}" r="5" fill="#fff" stroke="none"/>`:won?`<path d="M${x-13} ${ey+4}q13 -18 26 0"/>`:`<circle cx="${x}" cy="${ey}" r="9" fill="#0d2a3a"/><circle cx="${x+3}" cy="${ey-3}" r="3" fill="#fff" stroke="none"/>`;
  const mouth=won?`<path d="M298 ${ey+10}q22 30 44 0z" fill="#b81219"/>`:c===0?`<path d="M298 ${ey+18}l8 -7l8 7l8 -7l8 7l8 -7l6 7"/>`:c===1?`<path d="M304 ${ey+20}q16 -12 32 0"/>`:c>=4?`<ellipse cx="320" cy="${ey+18}" rx="9" ry="11" fill="#0d2a3a"/>`:`<path d="M304 ${ey+12}q16 12 32 0"/>`;
  const lg=G.log.length,rxn=scene.pl!==lg;scene.pl=lg;const rxc=rxn&&lg?`class="rx r${won?'w':c}" style="transform-origin:320px 290px;transform-box:view-box"`:'';
@@ -143,8 +143,8 @@ function scene(){
  $('scene').innerHTML=`<defs><linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4fdff"/><stop offset="1" stop-color="#86cfe8"/></linearGradient><clipPath id="cl"><path d="${body}"/></clipPath></defs>
  ${c<=1?[[60,60],[585,90],[40,200],[600,220],[90,130],[555,30]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#fff" opacity=".85"/>`).join(''):''}
  ${c>=4?[190,320,450].map((x,i)=>`<path class="rise" style="animation-delay:${i*.6}s" d="M${x} ${top-8}q-14 -12 0 -22t0 -22" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/>`).join(''):''}
- ${S.draw(c??0)}
- <rect x="84" y="288" width="472" height="14" rx="7" fill="#14222b"/>
+ <g id="src">${S.draw(c??0)}
+  <rect x="84" y="288" width="472" height="14" rx="7" fill="#14222b"/></g><g id="cube">
  <ellipse cx="320" cy="289" rx="${205+m*12}" ry="${4+m*3}" fill="#6dc4e6"/>
  <g ${rxc}><g ${c===0&&!won?'class="shake"':''}><g ${melt}>
  ${won?`<path d="M140 290Q150 250 194 236C200 156 244 122 320 122S440 156 446 236Q490 250 500 290Z" fill="url(#ice)"/><path d="M222 214Q226 166 262 146" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/>`:`<path d="${body}" fill="url(#ice)"/><g clip-path="url(#cl)"><path d="M${R(470)} 0H640V300H${R(420)}Q${R(500)} 170 ${R(470)} 0Z" fill="#4fa9d1" opacity=".45"/><path d="M${L(134)} ${top+40}Q${L(130)} 160 ${L(134)} 220" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/></g>`}
@@ -152,7 +152,7 @@ function scene(){
  ${cheeks}<g fill="none" stroke="#0d2a3a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><g class="blink">${eye(268)}${eye(372)}</g>${brows}${mouth}</g>${sweat}${breath}
  ${[...w].map((ch,i)=>{const on=!!ch;return `<rect x="${x0+i*W+2}" y="212" width="${W-4}" height="54" rx="8" fill="${on?'#fff':'#0d2a3a'}" opacity="${on?1:.28}"/>${on?`<text x="${x0+i*W+W/2}" y="251" text-anchor="middle" font-weight="500" font-family="Fredoka,Nunito,sans-serif" font-size="${Math.min(34,W*.8)}" fill="#0d2a3a">${ch.toUpperCase()}</text>`:''}`}).join('')}
  </g></g></g>
- ${m>=2&&!won?(m>=4?[L(118),R(524),L(150),R(492)]:[L(118),R(524)]).map((x,i)=>`<path class="drip" style="animation-delay:${i*.5}s" d="M${x} ${i>1?230:190}q-9 14 0 18q9 -4 0 -18z" fill="#6dc4e6" stroke="#0d2a3a" stroke-width="2"/>`).join(''):''}`;
+ ${m>=2&&!won?(m>=4?[L(118),R(524),L(150),R(492)]:[L(118),R(524)]).map((x,i)=>`<path class="drip" style="animation-delay:${i*.5}s" d="M${x} ${i>1?230:190}q-9 14 0 18q9 -4 0 -18z" fill="#6dc4e6" stroke="#0d2a3a" stroke-width="2"/>`).join(''):''}</g>`;
  $('scene').setAttribute('aria-label',`Ice cube over a ${S.name}, holding a ${n}-letter word: ${w.map(ch=>ch||'blank').join(' ')}`);
  document.documentElement.style.setProperty('--day',S.bg);
  if(c==null)delete document.body.dataset.t;else document.body.dataset.t=c;
@@ -201,7 +201,7 @@ function draw(){
  if(!G)return;
  const{c,n,won}=scene(),over=!!G.over,word=G.letters.join('');
  $('say').textContent=won?'Melted!':over?'Frozen solid':c==null?'Still frozen':T[c][0]+(c===5?'!':'');
- $('day').textContent=G.mode==='daily'?'No. '+(G.day+1):G.mode==='duel'?'Duel':G.mode==='bonus'?'Bonus':'Extra';
+ $('day').textContent=G.mode==='duel'?'Duel':G.mode==='extra'?'Extra':'No. '+(G.day+1);
  $('clue').textContent=G.clue?`Clue: ${G.clue} · ${n} letters`:G.broad?`Category: ${G.broad} · ${n} letters`:`${n} letters`;
  $('left').textContent=G.left+(G.left===1?' turn left':' turns left');
  $('pips').innerHTML=Array.from({length:G.max},(_,i)=>`<i class="${i<G.max-G.left?'u':''}"></i>`).join('');$('pips').hidden=over;
@@ -216,9 +216,8 @@ function draw(){
  {const n=ME?.stats?.streak||0;$('streak').hidden=!n;if(n)$('streak').innerHTML=ic('flame')+(n===1?'1-day streak':`${Number(n)}-day streak`)}
  if(over){showBadge(G.badge,G.badges);$('endT').textContent=won?`It was ${word}`:`The word was ${word}`;
   $('endP').textContent=won?`You melted it in ${G.used} of ${G.max} turns.`:'Out of turns this time.';{const daily=G.mode==='daily'||G.mode==='bonus',sum=G.day3?.reduce((x,y)=>x+y,0);
-    $('score').hidden=daily?!G.day3:!(won&&G.points);$('scoreN').textContent=(daily?sum:G.points)||0;
-    $('dayP').hidden=!(daily&&G.day3);if(G.day3)$('dayP').textContent=G.day3.map((x,i)=>`Word ${i+1}: ${x}`).join(' · ')}duelDraw();
-  const bt=G.mode==='daily'&&won?G.beat:null;$('beat').hidden=!bt||bonusNext();if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today’s word.';
+    $('score').hidden=daily?!G.day3:!(won&&G.points);$('scoreN').textContent=(daily?sum:G.points)||0;}duelDraw();
+  const bt=(G.mode==='daily'||G.mode==='bonus')&&G.day3?.some(x=>x>0)?G.beat:null;$('beat').hidden=!bt;if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today.';
   $('nextW').hidden=!bonusNext();$('nextW').disabled=busy;$('again').hidden=bonusNext();$('chal').hidden=G.mode!=='daily'||bonusNext();$('again').classList.toggle('main',G.mode!=='daily');
   $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Thaw another word':'Thaw more words'}
 }
@@ -264,17 +263,24 @@ function milestone(days){
 }
 // A free bonus word is waiting once the main word (or an earlier bonus) is finished.
 const bonusNext=()=>(G?.mode==='daily'||G?.mode==='bonus')&&ME?.bonusLeft>0;
-// Going down to the next word: the finished screen slides up and away while the new one rises from below.
-function descend(old,box){
- if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- const m=document.querySelector('main');old.className='desc-out';old.setAttribute('aria-hidden','true');old.inert=true;
- Object.assign(old.style,{top:box.top+'px',left:box.left+'px',width:box.width+'px',height:box.height+'px'});
- m.after(old);m.classList.add('desc-in');setTimeout(()=>{old.remove();m.classList.remove('desc-in')},950);
+// Going down to the next word: the old heat source rushes up and away, the cube falls, and lands on a new one.
+function fall(was){
+ const sv=$('scene'),src=$('src'),cube=$('cube');if(matchMedia('(prefers-reduced-motion:reduce)').matches||!src?.animate)return;
+ const el=(tag,at={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in at)e.setAttribute(k,at[k]);return e};
+ const gone=el('g'),wind=el('g',{stroke:'#fff','stroke-width':7,'stroke-linecap':'round',opacity:0});gone.innerHTML=was;
+ for(const [x,y,l] of [[60,120,80],[118,300,110],[30,330,60],[548,90,100],[600,270,80],[524,360,60]])wind.append(el('line',{x1:x,x2:x,y1:y,y2:y+l}));
+ sv.insertBefore(gone,src);sv.insertBefore(wind,cube);cube.style.transformOrigin='320px 290px';
+ const go={duration:1250,easing:'cubic-bezier(.6,0,.35,1)',fill:'backwards'},y=v=>({transform:`translateY(${v}px)`});
+ gone.animate([y(0),y(-470)],{...go,fill:'forwards'}).onfinish=()=>gone.remove();
+ src.animate([y(470),y(0)],go);
+ wind.animate([{...y(150),opacity:0},{opacity:.75,offset:.3},{opacity:.75,offset:.6},{...y(-260),opacity:0}],{duration:1150}).onfinish=()=>wind.remove();
+ const at=(offset,v,x=1,h=1)=>({offset,transform:`translateY(${v}px) scale(${x},${h})`});
+ cube.animate([at(0,0),at(.16,-46,.94,1.08),at(.66,-34,.93,1.1),at(.8,8,1.14,.84),at(.9,-10,.97,1.04),at(1,0)],{duration:1550,easing:'ease-in-out'});
+ SFX.hint?.();
 }
 async function bonus(){
- const was=G.id,m=document.querySelector('main'),old=m.cloneNode(true),box=m.getBoundingClientRect(),h=$('scene').getBoundingClientRect().height;
- const copy=old.querySelector('#scene');copy.style.height=h+'px';copy.style.maxHeight='none';
- const n=await send({action:'bonus'},true);note(NOTES[n]);scrollTo(0,0);if(G.id!==was&&!G.over)descend(old,box);
+ const id=G.id,was=$('src')?.innerHTML||'';scrollTo(0,0);
+ const n=await send({action:'bonus'},true);note(NOTES[n]);scrollTo(0,0);if(G.id!==id&&!G.over)fall(was);
 }
 async function extra(){
  if(!ME?.unlimited)return offer();
@@ -311,9 +317,9 @@ async function board(){
  $('nf').hidden=!ME?.email;$('joinB').hidden=!!ME?.email;$('bmsg').textContent='Loading scores…';$('board').replaceChildren();
  let rows,crown=[];try{const d=await B.call({action:'board',tab});rows=d.rows;crown=d.crown||[];if(!rows)throw 0;badgeList(d.badges)}catch{$('bmsg').textContent=NOTES.offline;return}
  if(want!==tab)return;
- $('board').replaceChildren(...rows.map(r=>{const li=document.createElement('li');if(r.me)li.className='me';li.dataset.face=who(r.name).i;[['b',r.rank],['span',nm(r.name)+(r.me?' (you)':'')],['em',want==='day'?r.won?r.points+' pts · '+r.used+(r.used===1?' turn':' turns'):'Not solved':`${r.points} pts · ${r.solved} solved`]].forEach(([t,x])=>{const e=document.createElement(t);e.textContent=x;li.append(e)});return li}));adorn();
+ $('board').replaceChildren(...rows.map(r=>{const li=document.createElement('li');if(r.me)li.className='me';li.dataset.face=who(r.name).i;[['b',r.rank],['span',nm(r.name)+(r.me?' (you)':'')],['em',want==='day'?`${r.points} pts · ${r.solved??(r.won?1:0)}/3 solved`:`${r.points} pts · ${r.solved} solved`]].forEach(([t,x])=>{const e=document.createElement(t);e.textContent=x;li.append(e)});return li}));adorn();
  [...$('board').children].forEach((li,i)=>{if(crown.includes(rows[i].name)){const s=li.querySelector('span');s.insertAdjacentHTML('beforeend',' '+ic('crown','crown'));s.title='Last week’s top scorer'}});
- $('bmsg').textContent=rows.length?want==='day'?'Most points wins. Solve it fast, in fewer turns and without hints to score more.':want==='week'?'Points from this week’s daily words. A new week starts Monday.':'Total points from every daily word solved.':want==='day'?'No scores yet today. Finish the daily word to take first place.':want==='week'?'No scores yet this week. Solve today’s word to take first place.':'Nobody has solved a daily word yet.';
+ $('bmsg').textContent=rows.length?want==='day'?'Today’s total from all three words. Solve them fast, in fewer turns and without hints to score more.':want==='week'?'Points from this week’s daily words. A new week starts Monday.':'Total points from every daily word solved.':want==='day'?'No scores yet today. Finish the daily word to take first place.':want==='week'?'No scores yet this week. Solve today’s word to take first place.':'Nobody has solved a daily word yet.';
  if(rows.some(r=>crown.includes(r.name)))$('bmsg').textContent+=' The crown marks last week’s top scorer.';
 }
 function scores(){$('nmsg').textContent='';if(document.activeElement!==$('nick'))$('nick').value=nm(ME?.name);const s=ME?.stats||{played:0,won:0,streak:0,best:0};
@@ -428,7 +434,7 @@ $('remind').onclick=async()=>{const m=$('rmsg');
  }catch(e){console.error(e);m.textContent='That didn’t work. Try again in a moment.'}
  remindBusy=false;remindDraw()};
 // Sends a friend the score to beat, never the word.
-$('chal').onclick=async()=>{const text=G.over==='won'?`I scored ${G.points||0} points on today’s Thaw in ${G.used} ${G.used===1?'turn':'turns'}. Think you can beat me?`:'Today’s Thaw word beat me. Think you can melt it?',url=window.THAW_BACKEND?'':location.origin;
+$('chal').onclick=async()=>{const day=G.day3?.reduce((x,y)=>x+y,0),text=day?`I scored ${day} points on today’s Thaw. Think you can beat me?`:G.over==='won'?`I scored ${G.points||0} points on today’s Thaw in ${G.used} ${G.used===1?'turn':'turns'}. Think you can beat me?`:'Today’s Thaw word beat me. Think you can melt it?',url=window.THAW_BACKEND?'':location.origin;
  if(navigator.share){try{await navigator.share({title:'Thaw',text,...(url&&{url})});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(url?text+' '+url:text);$('chalT').textContent='Copied. Paste it to a friend';setTimeout(()=>$('chalT').textContent='Challenge a friend',2400)}catch{note(text+' '+url)}};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
@@ -576,10 +582,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)friendsLoa
  addEventListener('pageshow',e=>{if(e.persisted){clearTimeout(gwait);$('emsg').textContent=''}});
  let gwait;
  const load=async()=>{const n=await send({action:'state',mode});if(n==='offline'&&!G)$('say').textContent=NOTES.offline};
- await load();friendsLoad();remindLoad();
+ let resumed=false;
+ if(dget()&&!/^#duel=/.test(location.hash))try{const d=await B.call({action:'duel_state',code:dget()});if(d.note==='noduel')dsave('');else if(d.round&&!d.round.over){take(d);draw();resumed=true}}catch(e){}
+ if(!resumed)await load();
+ friendsLoad();remindLoad();
  {const m=/^#duel=([A-Za-z0-9]{6})$/.exec(location.hash);
-  if(m){history.replaceState(null,'',location.pathname);const n=await send({action:'duel_join',code:m[1]},true);if(n)note(NOTES[n]||NOTES.failed);else if(G?.mode==='duel')dsave(G.duel.code)}
-  else if(dget()){const n=await send({action:'duel_state',code:dget()});if(n==='noduel')dsave('');if(G?.mode==='duel'&&G.over)await send({action:'state'})}}
+  if(m){history.replaceState(null,'',location.pathname);const n=await send({action:'duel_join',code:m[1]},true);if(n)note(NOTES[n]||NOTES.failed);else if(G?.mode==='duel')dsave(G.duel.code)}}
  if(failed){account();$('emsg').textContent='Google sign-in didn’t finish, so you’re not signed in yet. Please try again later.'}else{
   let pw='';try{pw=localStorage.getItem('thaw.setpw')||''}catch(e){}
   // Back from the link that confirms a guest's new account: choose the password now.
