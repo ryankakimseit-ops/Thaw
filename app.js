@@ -215,10 +215,12 @@ function draw(){
   $('count').hidden=!G.n;if(G.n)$('count').textContent=`Word ${G.n}/${G.of}`;
  {const n=ME?.stats?.streak||0;$('streak').hidden=!n;if(n)$('streak').innerHTML=ic('flame')+(n===1?'1-day streak':`${Number(n)}-day streak`)}
  if(over){showBadge(G.badge,G.badges);$('endT').textContent=won?`It was ${word}`:`The word was ${word}`;
-  $('endP').textContent=won?`You melted it in ${G.used} of ${G.max} turns.`:'Out of turns this time.';$('score').hidden=!(won&&G.points);$('scoreN').textContent=G.points||0;duelDraw();
-  const bt=G.mode==='daily'&&won?G.beat:null;$('beat').hidden=!bt;if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today’s word.';
-  $('chal').hidden=G.mode!=='daily';$('again').classList.toggle('main',G.mode!=='daily');
-  $('again').textContent=G.mode==='duel'?'Duel again':bonusNext()?(ME.bonusLeft>1?'Thaw the next cube':'Thaw the last cube'):ME?.unlimited?'Thaw another word':'Thaw more words'}
+  $('endP').textContent=won?`You melted it in ${G.used} of ${G.max} turns.`:'Out of turns this time.';{const daily=G.mode==='daily'||G.mode==='bonus',sum=G.day3?.reduce((x,y)=>x+y,0);
+    $('score').hidden=daily?!G.day3:!(won&&G.points);$('scoreN').textContent=(daily?sum:G.points)||0;
+    $('dayP').hidden=!(daily&&G.day3);if(G.day3)$('dayP').textContent=G.day3.map((x,i)=>`Word ${i+1}: ${x}`).join(' · ')}duelDraw();
+  const bt=G.mode==='daily'&&won?G.beat:null;$('beat').hidden=!bt||bonusNext();if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today’s word.';
+  $('nextW').hidden=!bonusNext();$('nextW').disabled=busy;$('again').hidden=bonusNext();$('chal').hidden=G.mode!=='daily'||bonusNext();$('again').classList.toggle('main',G.mode!=='daily');
+  $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Thaw another word':'Thaw more words'}
 }
 // Time left until the next daily word, 8 am in New York.
 const toEight=()=>{const p={};for(const x of new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date()))p[x.type]=+x.value;return((8*3600-p.hour*3600-p.minute*60-p.second+86399)%86400+1)*1000};
@@ -262,9 +264,18 @@ function milestone(days){
 }
 // A free bonus word is waiting once the main word (or an earlier bonus) is finished.
 const bonusNext=()=>(G?.mode==='daily'||G?.mode==='bonus')&&ME?.bonusLeft>0;
-// The next word drops in from the top.
-function drop(){const m=document.querySelector('main');m.classList.remove('drop');void m.offsetWidth;m.classList.add('drop');m.onanimationend=e=>{if(e.target===m)m.classList.remove('drop')}}
-async function bonus(){const was=G.id,n=await send({action:'bonus'},true);note(NOTES[n]);scrollTo(0,0);if(G.id!==was&&!G.over)drop()}
+// Going down to the next word: the finished screen slides up and away while the new one rises from below.
+function descend(old,box){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const m=document.querySelector('main');old.className='desc-out';old.setAttribute('aria-hidden','true');old.inert=true;
+ Object.assign(old.style,{top:box.top+'px',left:box.left+'px',width:box.width+'px',height:box.height+'px'});
+ m.after(old);m.classList.add('desc-in');setTimeout(()=>{old.remove();m.classList.remove('desc-in')},950);
+}
+async function bonus(){
+ const was=G.id,m=document.querySelector('main'),old=m.cloneNode(true),box=m.getBoundingClientRect(),h=$('scene').getBoundingClientRect().height;
+ const copy=old.querySelector('#scene');copy.style.height=h+'px';copy.style.maxHeight='none';
+ const n=await send({action:'bonus'},true);note(NOTES[n]);scrollTo(0,0);if(G.id!==was&&!G.over)descend(old,box);
+}
 async function extra(){
  if(!ME?.unlimited)return offer();
  const n=await send({action:'extra'},true);if(n==='locked')return offer();note(NOTES[n]);scrollTo(0,0);
@@ -315,7 +326,7 @@ $('f').onsubmit=e=>{e.preventDefault();ask($('q').value)};
 addEventListener('touchstart',()=>{},{passive:true}); // lets iPhones show a button as pressed
 $('clueB').onclick=async()=>{SFX.hint();note(NOTES[await send(turn({action:'hint',kind:'clue'}),true)])};
 $('hint').onclick=async()=>{SFX.hint();note(NOTES[await send(turn({action:'hint',kind:'letter'}),true)])};
-$("again").onclick=()=>G?.mode==="duel"?duelOpen():bonusNext()?bonus():extra();
+$("again").onclick=()=>G?.mode==="duel"?duelOpen():extra();$("nextW").onclick=()=>bonus();
 $("swap").onclick=()=>G&&G.mode!=='daily'?back():extra();
 $('statB').onclick=scores;
 $('helpB').onclick=()=>$('help').showModal();
