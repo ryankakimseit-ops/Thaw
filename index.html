@@ -187,7 +187,9 @@ header,claude-header{max-width:1160px;margin-left:auto;margin-right:auto}
 #intro ul{margin:0;padding:14px 16px 14px 34px;max-width:360px;text-align:left;font:700 15px/1.35 Nunito,system-ui,sans-serif;background:#ffffff14;border-radius:16px;opacity:0;animation:iup .6s ease-out 1.9s forwards}#intro li+li{margin-top:6px}#intro li b{color:#ffd23f}
 @media(max-height:760px){#intro{gap:12px}#intro svg.ic{width:min(36vw,140px)}#intro .lg{width:min(56vw,220px)}}
 #duelGo{background:#ffc94d;border-color:#ffc94d;color:#3a1d00}
-#streak{display:flex;align-items:center;gap:6px;width:fit-content;margin:0 auto 10px;padding:5px 14px;border-radius:999px;background:#ffc94d;color:#3a1d00;font-weight:800;font-size:15px}#streak[hidden],#chal[hidden],#remind[hidden]{display:none}#rmsg{font-weight:700;font-size:15px}#rmsg:empty{display:none}#beat{font-weight:800}
+#tags{display:flex;justify-content:center;gap:8px;margin:0 0 10px}#tags:not(:has(p:not([hidden]))){display:none}#count{margin:0;padding:5px 14px;border:2px solid currentColor;border-radius:999px;font-weight:800;font-size:15px}#count[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){main.drop{animation:drop .8s cubic-bezier(.3,1.35,.5,1) both}}@keyframes drop{from{transform:translateY(-70vh);opacity:0}30%{opacity:1}}
+#streak{display:flex;align-items:center;gap:6px;width:fit-content;margin:0;padding:5px 14px;border-radius:999px;background:#ffc94d;color:#3a1d00;font-weight:800;font-size:15px}#streak[hidden],#chal[hidden],#remind[hidden]{display:none}#rmsg{font-weight:700;font-size:15px}#rmsg:empty{display:none}#beat{font-weight:800}
 #tabs button{white-space:nowrap}
 #end #badge{padding:10px 12px}#end #badge b{font-size:24px}#end #badge span{font-size:13px}
 @media(max-width:899px){#scene{transition:max-height .8s ease}body.done #scene{max-height:24vh}}
@@ -274,7 +276,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <header><h1><svg viewBox="0 0 322 108" role="img" aria-label="Thaw"><g transform="translate(12 10)"><path class="lo" d="M8 20H64M36 20V82"/><path class="lo" d="M90 8V82M90 58C90 40 126 40 126 58V82"/><path class="lo" d="M152 62a20 20 0 1 0 40 0a20 20 0 1 0-40 0M192 42V82"/><path class="lo" d="M220 42L238 82L256 54L274 82L292 42"/><path class="lf" d="M8 20H64M36 20V82"/><path class="lf" d="M90 8V82M90 58C90 40 126 40 126 58V82"/><path class="lf" d="M152 62a20 20 0 1 0 40 0a20 20 0 1 0-40 0M192 42V82"/><path class="lf" d="M220 42L238 82L256 54L274 82L292 42"/></g></svg></h1><span id="day"></span><nav><button id="sndB" aria-label="Sound effects" aria-pressed="true"><svg class="ic"><use id="sndI" href="#i-vol"/></svg><span class="t" id="sndT">Sound</span></button><button id="helpB" aria-label="Rules"><svg class="ic"><use href="#i-help"/></svg><span class="t">Rules</span></button><button id="statB" aria-label="Leaderboard"><svg class="ic"><use href="#i-trophy"/></svg><span class="t">Leaderboard</span></button><button id="accB" aria-label="Account"><svg class="ic"><use href="#i-user"/></svg><span class="t" id="accT">Sign in</span></button></nav></header>
 <main>
 <section>
-<p id="streak" hidden></p><div id="scale"></div>
+<div id="tags"><p id="count" hidden></p><p id="streak" hidden></p></div><div id="scale"></div>
 <svg id="scene" viewBox="0 0 640 432" role="img" aria-label="An ice cube with the secret word frozen inside"></svg>
 <p id="say" aria-live="polite">Loading today’s word…</p>
 <p id="clue"></p>
@@ -299,7 +301,8 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <dialog id="card"><h2>Your result card</h2><div class="cw"><img id="cardImg" alt="Your Thaw result card" style="display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:12px"><i class="sheen" aria-hidden="true"></i></div><p id="cardMsg" role="status"></p><div><button class="main" id="cardShare"><svg class="ic"><use href="#i-share"/></svg>Share or save</button><button id="cardX">Close</button></div></dialog>
 <dialog id="help"><h2>Melt the ice, find the word</h2>
 <ul>
-<li>One secret word a day, the same for everyone. New at 8 am Eastern.</li>
+<li>A main word every day, then two bonus words, the same for everyone. New at 8 am Eastern.</li>
+<li>Only the main word counts for your streak and the leaderboard.</li>
 <li>Ask a yes/no question like “Is it alive?”, or just guess.</li>
 <li>The answer is a temperature. <b>Boiling</b> is a clear yes, <b>warm</b> is sort of, <b>cold</b> is no, <b>freezing</b> is way off.</li>
 <li>You have 6 turns, 30 seconds each. If time runs out, you lose that turn.</li>
@@ -332,7 +335,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <ul id="flist"></ul>
 <div class="row2"><button data-x>Close</button></div></div></dialog>
 <dialog id="more"><h2>Play more Thaw</h2>
-<p>Today’s word is always free, and so is one duel a day. Plans are monthly and you can cancel whenever you like.</p>
+<p>Today’s three words are always free, and so is one duel a day. Plans are monthly and you can cancel whenever you like.</p>
 <div class="plans"><button data-plan="all" class="main"><b>Thaw Unlimited, $9.99 a month</b><span>Unlimited extra words and duels, fair-use limits apply</span><em>Subscribe</em></button>
 <button data-plan="words"><b>Extra words, $4.99 a month</b><span>5 extra words a day</span><em>Subscribe</em></button>
 <button data-plan="duels"><b>Duels, $2.99 a month</b><span>Up to 3 duels a day</span><em>Subscribe</em></button></div>
