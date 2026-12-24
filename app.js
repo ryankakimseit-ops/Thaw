@@ -308,9 +308,9 @@ function account(invite){
  invite=invite===true;if(ME?.email)return profilePage();
  $('send').classList.toggle('main',!invite);$('create').classList.toggle('main',invite);$('accX').textContent=invite?'Play without an account':'Close';
  const e=ME?.email;$('accH').textContent=e?'Your account':'Sign in';
- $('accP').textContent=e?`Signed in as ${e}. ${ME.unlimited?'You have extra words.':'You get three free words a day.'}`:'You can play without an account. Sign in to join the leaderboard, keep your streak on every device, or play more words.';
- $('ef').hidden=!!e;$('np').hidden=true;$('forgot').hidden=!!e||!B.resetOn;$('gbtn').hidden=true;if(!e)B.googleOn?.().then(on=>$('gbtn').hidden=!on);$('out').hidden=!e;$('prof').hidden=!e;$('manage').hidden=!e||!ME.subscribed;$('emsg').textContent='';$('password').value='';
- if(invite){$('accH').textContent='Join Thaw, it’s free';$('accP').textContent='Make an account to keep your streak, get on the leaderboard and add friends.'}
+ $('accP').textContent=e?`Signed in as ${e}. ${ME.unlimited?'You have extra words.':'You get three free words a day.'}`:'You can play without an account.';
+ $('accN').hidden=!!e;$('ef').hidden=!!e;$('np').hidden=true;$('forgot').hidden=!!e||!B.resetOn;$('gbtn').hidden=true;if(!e)B.googleOn?.().then(on=>$('gbtn').hidden=!on);$('out').hidden=!e;$('prof').hidden=!e;$('manage').hidden=!e||!ME.subscribed;$('emsg').textContent='';$('password').value='';
+ if(invite){$('accH').textContent='Join Thaw, it’s free';$('accP').textContent='It only takes a minute.'}
  $('account').showModal();
  if(invite){$('accH').tabIndex=-1;$('accH').focus()} // so a phone keyboard does not cover the choices
 }
