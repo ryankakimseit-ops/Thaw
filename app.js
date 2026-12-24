@@ -383,11 +383,25 @@ $('pf').onsubmit=async e=>{e.preventDefault();const name=$('pn').value.trim();if
  $('ps').disabled=true;$('pmsg').textContent='Saving…';
  try{const d=await B.call({action:'name',name:mark(pickFace)+name},true);if(d.me)ME=d.me;if(d.note)$('pmsg').textContent=NOTES[d.note]||NOTES.failed;else $('pick').close()}catch{$('pmsg').textContent=NOTES.offline}
  $('ps').disabled=false};
+// Long-term badges on the profile. Grey with a progress bar until met, then filled with its colour.
+const GOALS=[['first','drop','First melt','Solve your first word',1],['roll','flame','On a roll','7-day streak',7],['age','snow','Ice age','30-day streak',30],['sniper','target','Sniper','10 Dead Shots',10],['hat','hat','Hat trick','3 Dead Shots, one day',1],['clean','bulb','No help needed','10 solves without hints',10],['duel','duel','Duel champ','Win 5 duels',5],['pals','user','Good company','Add 2 friends',2]];
+function myBadges(s,d,fr){
+ const have={first:s.won,roll:s.best,age:s.best,sniper:s.dead,hat:s.hats,clean:s.clean,duel:d?.w,pals:fr?.length},list=GOALS.map(([k,i,name,how,need])=>({k,i,name,how,need,n:Math.min(need,have[k]||0)}));
+ $('mbl').innerHTML=list.map(g=>`<li><button type="button" class="${g.k}${g.n>=g.need?' done':''}" data-b="${g.k}" aria-haspopup="dialog" aria-label="${g.name}, ${g.n>=g.need?'earned':`${g.n} of ${g.need}`}">${ic(g.i)}</button></li>`).join('');
+ $('mbn').textContent=`${list.filter(g=>g.n>=g.need).length} of ${list.length}`;
+ // Tap a circle to open its card; the button or a tap outside closes it.
+ $('mbl').onclick=e=>{const b=e.target.closest('button'),g=b&&list.find(x=>x.k===b.dataset.b);if(!g)return;const done=g.n>=g.need,c=$('bpop');
+  c.className=g.k+(done?' done':'');
+  c.innerHTML=`<div><i>${ic(g.i)}</i><h3 id="bpn">${g.name}</h3><p>${g.how}</p>${done?`<p class="got">${ic('check')}Earned</p>`:`<progress max="${g.need}" value="${g.n}"></progress><p>${g.n} / ${g.need}</p>`}<button type="button">Close</button></div>`;
+  c.showModal()};
+ $('bpop').onclick=e=>{if(e.target===$('bpop')||e.target.closest('button'))$('bpop').close()};
+}
 function profileDraw(){
  const w=who(ME?.name),f=FACES[w.i],s=ME?.stats||{},fr=FR?.list?.filter(x=>x.status==='friend');
  $('mface').innerHTML=f?f[1]:FACES[0][1];$('mname').textContent=w.n||'No username yet';$('memail').textContent=ME?.email||'';
  const d=FR?.duels,duels=d?`${d.w}–${d.l}–${d.d}`:'–';
  $('mstats').replaceChildren(...[['Friends',fr?fr.length:'–'],['Words played',s.played||0],['Solved',s.played?Math.round((s.won||0)/s.played*100)+'%':'–'],['Streak',s.streak||0],['Best streak',s.best||0],['Duels W–L–T',duels]].map(([k,v])=>{const d=document.createElement('div'),a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;d.append(b,a);return d}));
+ myBadges(s,d,fr);
  $('mcode').textContent=FR?.code?`Your friend code: ${FR.code}`:'';
  $('mplan').textContent=`Plan: ${ME?.all?'Thaw Unlimited':ME?.unlimited&&ME?.duels?'Extra words and Duels':ME?.unlimited?'Extra words':ME?.duels?'Duels':'free, three words a day'}`;
  $('out').hidden=false;$('prof').hidden=false;$('manage').hidden=!ME?.subscribed;

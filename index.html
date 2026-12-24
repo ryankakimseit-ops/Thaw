@@ -294,6 +294,33 @@ body.playing header nav button:not(#sndB),body.playing #streak,body.playing #foo
 #end #badge.P{--bc:#d9b8ff}
 #end #badge.S{--bc:#ff9a92}
 #end #badge.L{--bc:#ffb071}
+/* long-term badges on the profile */
+#mbh{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 10px;font-size:18px}
+#mbh span{font-size:13px;opacity:.75}
+#mbl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center}
+#mbl button{display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border-radius:50%;border:1.5px solid #35506f;background:none;color:#6f89a6;cursor:pointer}
+#mbl button .ic{width:26px;height:26px;margin:0}
+#mbl button.done{background:var(--c);border-color:var(--c);color:var(--i2,var(--ink2,#14233a))}
+#mbl{margin-bottom:18px}
+#bpop{position:fixed;inset:0;width:min(280px,calc(100vw - 48px));height:-webkit-fit-content;height:fit-content;min-height:0;margin:auto;padding:0;border:0;border-radius:18px;background:transparent;color:#e8f4fa;text-align:center}
+#bpop::backdrop{background:#050c17bb}
+#bpop>div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 20px 18px;border:2px solid #35506f;border-radius:18px;background:#1b2f4a;box-shadow:0 12px 40px #0008}
+#bpop i{display:flex;align-items:center;justify-content:center;width:88px;height:88px;border-radius:50%;border:2px solid #35506f;color:#6f89a6}
+#bpop i .ic{width:44px;height:44px;margin:0}
+#bpop h3{margin:4px 0 0;font:600 22px/1.2 Fredoka,Nunito,sans-serif}
+#bpop p{margin:0;font-size:14px}
+#bpop .got{font-weight:800}
+#bpop .got .ic{width:14px;height:14px;margin-right:4px;vertical-align:-2px}
+#bpop progress{appearance:none;-webkit-appearance:none;width:80%;height:6px;border:0;border-radius:3px;overflow:hidden;background:#263c58}
+#bpop progress::-webkit-progress-bar{background:#263c58}
+#bpop progress::-webkit-progress-value{background:#a9dcf5}
+#bpop progress::-moz-progress-bar{background:#a9dcf5}
+#bpop button{margin-top:8px}
+#bpop.done>div{background:var(--c);border-color:var(--c);color:var(--ink2,#14233a)}
+#bpop.done button{background:transparent;color:inherit;border-color:currentColor}
+#bpop.done i{border-color:currentColor;color:var(--i2,var(--ink2,#14233a))}
+#mbl .first,#bpop.first{--c:#a9dcf5}#mbl .roll,#bpop.roll{--c:#ffb071;--i2:#c4121b}#mbl .age,#bpop.age{--c:#8fc7ff}#mbl .sniper,#bpop.sniper{--c:#8f1219;--ink2:#fff}
+#mbl .hat,#bpop.hat{--c:#ff9a92}#mbl .clean,#bpop.clean{--c:#c8f08f}#mbl .duel,#bpop.duel{--c:#d9b8ff}#mbl .pals,#bpop.pals{--c:#7fe0c8}
 </style>
 </head>
 <body>
@@ -313,7 +340,7 @@ body.playing header nav button:not(#sndB),body.playing #streak,body.playing #foo
 <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
 <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-7-1 2-2 3-3 3 0-3-1-6-4-9 0 4-4 6-4 12 0 4 3 8 7 8z"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+<symbol id="i-hat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17V5.5C9 4.5 15 4.5 17 5.5V17M3 17.5c3 2 15 2 18 0M7 13h10"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M10 9v6l5-3z"/></symbol>
 <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/></symbol>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c3.5 4.5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 2.5-6.5 6-11z"/></symbol>
@@ -408,8 +435,10 @@ body.playing header nav button:not(#sndB),body.playing #streak,body.playing #foo
 <div class="row2"><button data-x>Not now</button></div></div></dialog>
 <dialog id="me"><div id="mbox"><div id="mface" aria-hidden="true"></div><h2 id="mname"></h2><p id="memail"></p>
 <dl id="mstats"></dl>
+<h3 id="mbh">My badges <span id="mbn"></span></h3><ul id="mbl"></ul>
 <p id="mcode"></p><p id="mplan" role="status"></p>
 <div class="row2"><button class="main" data-x>Back to the game</button><button id="mfr">Friends</button><button id="prof">Change name or icon</button><button id="manage" hidden>Manage subscription</button><button id="out">Sign out</button></div></div></dialog>
+<dialog id="bpop" aria-labelledby="bpn"></dialog>
 <dialog id="stats"><h2><svg class="ic"><use href="#i-trophy"/></svg> Leaderboard</h2>
 <div id="tabs"><button id="tabDay" aria-pressed="true">Today</button><button id="tabWeek" aria-pressed="false">This week</button><button id="tabAll" aria-pressed="false">All time</button></div>
 <p id="bmsg" role="status"></p><ol id="board"></ol>
