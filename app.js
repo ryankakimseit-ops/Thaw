@@ -187,6 +187,7 @@ const TURN_MS=30000;let dl=0,tTick=null,tLast=0,tKey='',tUsed=-1,expiring=false;
 // Nothing counts down until the player taps Start. Leaving the tab, or running out of time, asks for a new tap.
 let armed=false;
 function gate(){const need=!!G&&!G.over&&!armed;$('social').hidden=!!G&&!G.over&&(armed||G.used>0); // nothing to wander off to during a round
+ document.body.classList.toggle('playing',!!G&&!G.over&&(armed||G.used>0)); // game mode: only what the round needs
  $('startB').hidden=!need;$('f').hidden=$('under').hidden=!G||!!G.over||need;if(need)$('tips').hidden=true;else if(G&&!G.over)$('tips').hidden=!!G.log.length;ideas()}
 const tPaused=()=>!armed||busy||expiring||!!document.getElementById('intro')||G?.mode!=='duel'&&!!document.querySelector('dialog[open]');
 const tSave=()=>{try{localStorage.setItem('thaw.dl',JSON.stringify({k:tKey,u:tUsed,d:dl,r:Math.max(0,dl-Date.now()),s:armed}))}catch(e){}};
