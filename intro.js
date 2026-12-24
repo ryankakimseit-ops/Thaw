@@ -1,4 +1,4 @@
-// Opening animation (same as the artifact): once a day, stays until it is tapped. The clock stays paused while #intro exists.
+// Opening animation (same as the artifact): once a day and after a minute away, stays until it is tapped. The clock stays paused while #intro exists.
 (()=>{
 const load=k=>{try{return JSON.parse(localStorage.getItem('thaw-'+k))}catch{return null}},save=(k,v)=>{try{localStorage.setItem('thaw-'+k,JSON.stringify(v))}catch{}};
 function intro(force){
@@ -12,4 +12,7 @@ function intro(force){
 }
 document.querySelector('h1').onclick=()=>intro(true);
 intro();
+// Coming back after a minute or more away replays it. Quick switches (a text, sending a link) don’t.
+let left=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else{if(left&&Date.now()-left>=60000)intro(true);left=0}});
 })();
