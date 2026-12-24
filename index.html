@@ -249,6 +249,19 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 @media(max-width:480px){#flist .fn{flex-basis:100%}}
 @media(max-width:360px){#under #clueB,#under #hint{flex:1 0 100%;font-size:14px}#duelB,#friendsB{font-size:13.5px;padding:0 6px;gap:5px;white-space:nowrap}#q{font-size:16px;padding:0 11px}}
 #gbtn{width:100%;margin-bottom:12px}#gbtn[hidden]{display:none}#forgot{margin-top:10px}#forgot[hidden],#ef[hidden],#np[hidden]{display:none}#np input{width:100%;margin-bottom:10px}
+#hatB{display:block;width:100%;margin:0 0 14px;padding:14px 12px;border:3px solid #ffd84d;border-radius:16px;background:linear-gradient(160deg,#ff8a1f,#b81219);color:#fff;font:inherit;cursor:pointer;box-shadow:0 0 24px 4px #ff7a1a88}
+#hatB[hidden]{display:none}#hatB b{display:block;font:600 30px/1.1 "Fredoka",Nunito,sans-serif}#hatB span{font-weight:700;font-size:14px}
+.hat3{position:fixed;inset:0;z-index:8;width:100%;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;background:radial-gradient(circle at 50% 100%,#ff7a1a,#8a1410 45%,#1d0708 90%);color:#fff;font:inherit;cursor:pointer;text-align:center;padding:20px}
+.hat3 .cubes{display:flex;gap:10px;justify-content:center;position:relative}.hat3 .cb{width:min(27vw,130px)}
+.hat3 b{display:block;position:relative;font:700 clamp(46px,14vw,104px)/.98 "Fredoka",Nunito,sans-serif;color:#ffd84d;text-shadow:0 5px 0 #7a1a00,0 0 30px #ffb52e}.hat3 b span{display:block;white-space:nowrap}
+.hat3 em{position:relative;font-style:normal;font-weight:800;font-size:20px}.hat3 small{position:relative;opacity:.8}
+.hat3 .fire{position:absolute;inset:auto 0 -12px 0;height:140px;pointer-events:none}.hat3 .fl3{position:absolute;bottom:0;fill:currentColor;transform-origin:50% 100%}
+@media(prefers-reduced-motion:no-preference){
+.hat3{animation:hatin .35s ease-out}.hat3 .cb{animation:hatdrop .7s cubic-bezier(.3,1.5,.5,1) backwards}
+.hat3 b{animation:hatslam .6s 1.45s cubic-bezier(.2,1.6,.4,1) backwards}.hat3 em{animation:hatin .4s 2s backwards}
+.hat3 .fl3{animation:hatlick .7s ease-in-out infinite alternate}}
+@keyframes hatin{from{opacity:0}}@keyframes hatdrop{from{transform:translateY(-70vh) rotate(-25deg)}}@keyframes hatslam{from{transform:scale(3);opacity:0}}@keyframes hatlick{to{transform:scale(1.12,1.35)}}
+.hat3~.conf{z-index:10}
 </style>
 </head>
 <body>
@@ -293,7 +306,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <div id="under"><span id="left"></span><button id="clueB"><svg class="ic"><use href="#i-bulb"/></svg>Get a clue (costs 2)</button><button id="hint"><svg class="ic"><use href="#i-letter"/></svg>Get a letter (costs 2)</button></div>
 <p id="msg" role="status"></p>
 <button id="swap" hidden></button>
-<div id="end" hidden><h2 id="endT"></h2><p id="score" hidden><b id="scoreN"></b><span>points</span></p><p id="endP"></p><p id="beat" hidden></p><button class="main" id="nextW" type="button" hidden>Thaw next word</button><div id="badge" hidden><b id="badgeT"></b><span id="badgeP"></span></div><p id="next" hidden></p><p id="duelRes" hidden></p><button class="main" id="rematch" type="button" hidden>Rematch</button><div><button class="main" id="chal" hidden><svg class="ic"><use href="#i-duel"/></svg><span id="chalT">Challenge a friend</span></button><button id="remind" hidden>Remind me tomorrow</button><button id="again">More words</button></div><p id="rmsg" role="status"></p></div>
+<div id="end" hidden><h2 id="endT"></h2><p id="score" hidden><b id="scoreN"></b><span>points</span></p><p id="endP"></p><p id="beat" hidden></p><button class="main" id="nextW" type="button" hidden>Thaw next word</button><button type="button" id="hatB" hidden><b>HAT TRICK HEAT</b><span>3 for 3 Dead Shots. Tap to replay.</span></button><div id="badge" hidden><b id="badgeT"></b><span id="badgeP"></span></div><p id="next" hidden></p><p id="duelRes" hidden></p><button class="main" id="rematch" type="button" hidden>Rematch</button><div><button class="main" id="chal" hidden><svg class="ic"><use href="#i-duel"/></svg><span id="chalT">Challenge a friend</span></button><button id="remind" hidden>Remind me tomorrow</button><button id="again">More words</button></div><p id="rmsg" role="status"></p></div>
 <div id="tips"><p>Need a first question?</p></div>
 <div id="ideas" hidden><button id="ideasB" type="button" aria-expanded="false" aria-controls="ideasL">Need ideas?</button><div id="ideasL" hidden></div></div>
 <ol id="log"></ol>
@@ -307,6 +320,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 <li>A main word every day, then two bonus words, the same for everyone. New at 8 am Eastern.</li>
 <li>Your score shows once you’ve finished all three.</li>
 <li>The leaderboard adds up all three. Your streak only needs the first.</li>
+<li>Get all three on your first turn for a <b>Hat Trick Heat</b>.</li>
 <li>Ask a yes/no question like “Is it alive?”, or just guess.</li>
 <li>The answer is a temperature. <b>Boiling</b> is a clear yes, <b>warm</b> is sort of, <b>cold</b> is no, <b>freezing</b> is way off.</li>
 <li>You have 6 turns, 30 seconds each. If time runs out, you lose that turn.</li>

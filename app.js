@@ -111,6 +111,16 @@ function fx(k){
  }
  d.innerHTML=h;document.body.append(d);setTimeout(()=>d.remove(),4200);
 }
+// Hat Trick Heat: Dead Shot on all three words. Three cubes in top hats go up in flames. Tap to close.
+function hatTrick(){
+ document.querySelector('.hat3')?.remove();
+ const flame=(x,s,d)=>`<svg class="ic fl3" style="left:${x}%;width:${s}px;height:${s}px;animation-delay:${d}s;color:${['#ff8a1f','#ffc233','#ff4d1a'][Math.round(d*10)%3]}"><use href="#i-flame"/></svg>`;
+ const cube=i=>`<svg class="cb" style="animation-delay:${.25+i*.4}s" viewBox="0 0 100 120"><g stroke="#0d2a3a" stroke-width="4" stroke-linejoin="round"><rect x="28" y="6" width="44" height="34" rx="4" fill="#14222b"/><rect x="28" y="28" width="44" height="7" fill="#ffc94d" stroke="none"/><rect x="14" y="38" width="72" height="9" rx="4" fill="#14222b"/><rect x="12" y="47" width="76" height="66" rx="18" fill="#dff6ff"/></g><g fill="#0d2a3a"><circle cx="36" cy="74" r="6"/><circle cx="64" cy="74" r="6"/></g><path d="M36 88q14 18 28 0z" fill="#b81219" stroke="#0d2a3a" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="88" r="6" fill="#ff7a55" opacity=".6"/><circle cx="76" cy="88" r="6" fill="#ff7a55" opacity=".6"/></svg>`;
+ const d=document.createElement('button');d.type='button';d.className='hat3';d.setAttribute('aria-label','Hat Trick Heat. Close');
+ d.innerHTML=`<span class="fire" aria-hidden="true">${[2,14,27,40,54,67,80,90].map((x,i)=>flame(x,64+(i*23)%48,(i%5)/10)).join('')}</span><span class="cubes" aria-hidden="true">${[0,1,2].map(cube).join('')}</span><b><span>HAT TRICK</span><span>HEAT</span></b><em>3 words. 3 Dead Shots.</em><small>Tap to close</small>`;
+ const close=()=>{d.remove();removeEventListener('keydown',key)},key=e=>{if(e.key==='Escape')close()};
+ d.onclick=close;addEventListener('keydown',key);document.body.append(d);d.focus();confetti();SFX.win?.();setTimeout(confetti,1500);setTimeout(close,9000);
+}
  function confetti(){for(let i=0;i<90;i++){const e=document.createElement('i');e.className='conf';e.style.cssText=`left:${Math.random()*100}vw;background:${['#ffd84d','#f2b21d','#fff3c4','#d9920a'][i%4]};--x:${Math.random()*160-80}px;--r:${Math.random()*1400-700}deg;animation:conf ${1.8+Math.random()*1.8}s ${Math.random()*.7}s ease-in forwards`;document.body.append(e);setTimeout(()=>e.remove(),4600)}}
 
 let B,G=null,ME=null,pay=false,busy=false,tab='day',mode='daily';
@@ -217,7 +227,7 @@ function draw(){
  if(over){showBadge(G.badge,G.badges);$('endT').textContent=won?`It was ${word}`:`The word was ${word}`;
   $('endP').textContent=won?`You melted it in ${G.used} of ${G.max} turns.`:'Out of turns this time.';{const daily=G.mode==='daily'||G.mode==='bonus',sum=G.day3?.reduce((x,y)=>x+y,0);
     $('score').hidden=daily?!G.day3:!(won&&G.points);$('scoreN').textContent=(daily?sum:G.points)||0;}duelDraw();
-  const bt=(G.mode==='daily'||G.mode==='bonus')&&G.day3?.some(x=>x>0)?G.beat:null;$('beat').hidden=!bt;if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today.';
+  $('hatB').hidden=!G.hat;const bt=(G.mode==='daily'||G.mode==='bonus')&&G.day3?.some(x=>x>0)?G.beat:null;$('beat').hidden=!bt;if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today.';
   $('nextW').hidden=!bonusNext();$('nextW').disabled=busy;$('again').hidden=bonusNext();$('chal').hidden=G.mode!=='daily'||bonusNext();$('again').classList.toggle('main',G.mode!=='daily');
   $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Thaw another word':'Thaw more words'}
 }
@@ -243,7 +253,8 @@ async function ask(text){
  text=text.trim();if(!text||!G||G.over||busy)return;
  SFX.send();const before=G.used,pb=G.badge,n=await send(turn({action:'ask',text,left:Math.max(0,Math.round((dl-Date.now())/1000))}),true);note(NOTES[n]);
  if(G.used!==before){$('q').value='';SFX.answer(G.log[G.log.length-1]);if(G.over==='lost')setTimeout(SFX.lose,450)}
- if(G.badge&&G.badge!==pb&&G.used!==before)fx(G.badge);
+ if(G.hat&&G.used!==before)setTimeout(hatTrick,900);
+ else if(G.badge&&G.badge!==pb&&G.used!==before)fx(G.badge);
  if(G.used!==before){lightScale(G.log[G.log.length-1].t);
   if(G.over==='won'&&G.mode==='daily'&&MILESTONES.includes(ME?.stats?.streak)){const days=ME.stats.streak;setTimeout(()=>milestone(days),1200)}}
  if(!G.over)$('q').focus();
@@ -332,7 +343,8 @@ $('f').onsubmit=e=>{e.preventDefault();ask($('q').value)};
 addEventListener('touchstart',()=>{},{passive:true}); // lets iPhones show a button as pressed
 $('clueB').onclick=async()=>{SFX.hint();note(NOTES[await send(turn({action:'hint',kind:'clue'}),true)])};
 $('hint').onclick=async()=>{SFX.hint();note(NOTES[await send(turn({action:'hint',kind:'letter'}),true)])};
-$("again").onclick=()=>G?.mode==="duel"?duelOpen():extra();$("nextW").onclick=()=>bonus();
+$("again").onclick=()=>G?.mode==="duel"?duelOpen():extra();$('hatB').onclick=hatTrick;
+$("nextW").onclick=()=>bonus();
 $("swap").onclick=()=>G&&G.mode!=='daily'?back():extra();
 $('statB').onclick=scores;
 $('helpB').onclick=()=>$('help').showModal();
