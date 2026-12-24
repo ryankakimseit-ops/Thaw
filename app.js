@@ -4,7 +4,7 @@
 const $=i=>document.getElementById(i);
 const T=[['Freezing','#123c8c','#fff','🧊','snow'],['Cold','#2469b0','#fff','🔵','drop'],['Lukewarm','#9ad7e0','#0d2a3a','🟢','wave'],['Warm','#ffc94d','#3a1d00','🟡','sun'],['Hot','#f58438','#2a0d00','🟠','flame'],['Boiling','#b81219','#fff','🔴','pot']];
 const NOTES={invalid:'Try a yes/no question about what it is, or guess a word. No turn used.',repeat:'You already tried that one.',failed:'That one didn’t go through. It didn’t cost a turn, so try again.',busy:'One at a time! Here’s where you are.',
- tries:'That’s a lot of tries that didn’t count. You can still guess the word.',cap:'Thaw has hit its question limit for today. You can still guess the word.',newday:'It’s past 8 am Eastern, so here is the new word.',bonus_first:'Finish today’s word first, then the bonus words open.',bonus_done:'That’s all three of today’s words. More tomorrow!',fairuse:'That’s your 5 extra words for today. More tomorrow!',safety:'You’ve hit today’s fair-use limit. More tomorrow!',duel_safety:'You’ve hit today’s fair-use limit for duels. More tomorrow!',switch:'You already have a plan. Change it with Manage subscription on your profile.',
+ tries:'That’s a lot of tries that didn’t count. You can still guess the word.',cap:'Thaw has hit its question limit for today. You can still guess the word.',newday:'It’s past 8 am Eastern, so here is the new word.',bonus_first:'Finish today’s first word, then the other two open.',bonus_done:'That’s all three of today’s words. More tomorrow!',fairuse:'That’s your 5 extra words for today. More tomorrow!',safety:'You’ve hit today’s fair-use limit. More tomorrow!',duel_safety:'You’ve hit today’s fair-use limit for duels. More tomorrow!',switch:'You already have a plan. Change it with Manage subscription on your profile.',
  signin:'Please sign in with your email first.',closed:'Payments aren’t open yet, so you can’t be charged.',already:'You already have that plan.',gone:'That round isn’t available any more, so here is today’s word.',noduel:'That duel isn’t available. Check the code, or ask your friend for a new one. Duels last a week.',duelfull:'That duel already has two players. Ask your friend to start a new one.',duel_signin:'Sign in with your email to start a duel. Your friend can join without an account.',duel_locked:'You’ve used today’s free duel. Come back tomorrow, or get a plan for more.',duel_fairuse:'You’ve started 3 duels today. Come back tomorrow, or join a friend’s duel.',friend_signin:'Sign in with your email to use friends.',nofriendcode:'That friend code doesn’t match anyone. Check it and try again.',friend_self:'That’s your own code. Send it to a friend instead.',friend_pending:'You already sent this request. They need to accept it.',friend_already:'You’re already friends.',friend_sent:'Request sent. You’ll be friends as soon as they accept.',friend_accepted:'You’re friends now!',friend_full:'Your friends list is full.',nofriend:'You can only duel friends who have accepted.',duelprivate:'That duel was made for someone else.',offline:'Can’t reach Thaw right now. Check your connection and try again.'};
 
 // Talks to the server. Tests replace it by setting window.THAW_BACKEND first.
@@ -123,6 +123,9 @@ function hatTrick(){
 }
  function confetti(){for(let i=0;i<90;i++){const e=document.createElement('i');e.className='conf';e.style.cssText=`left:${Math.random()*100}vw;background:${['#ffd84d','#f2b21d','#fff3c4','#d9920a'][i%4]};--x:${Math.random()*160-80}px;--r:${Math.random()*1400-700}deg;animation:conf ${1.8+Math.random()*1.8}s ${Math.random()*.7}s ease-in forwards`;document.body.append(e);setTimeout(()=>e.remove(),4600)}}
 
+// The strip at the top of a phone takes the page's colour, which changes as the ice warms up.
+(()=>{const meta=document.querySelector('meta[name="theme-color"]'),paint=()=>{const c=document.getElementById('intro')?'#0b2038':getComputedStyle(document.body).getPropertyValue('--bg').trim();if(c&&meta&&meta.content!==c)meta.content=c};
+ new MutationObserver(paint).observe(document.body,{attributes:true,childList:true});new MutationObserver(paint).observe(document.documentElement,{attributes:true});addEventListener('load',paint);paint()})();
 let B,G=null,ME=null,pay=false,busy=false,tab='day',mode='daily';
 const note=s=>$('msg').textContent=s||'';
 
@@ -225,8 +228,8 @@ function draw(){
   $('count').hidden=!G.n;if(G.n)$('count').textContent=G.day3?`All ${G.of} words done`:`Word ${G.n}/${G.of}`;
  {const n=ME?.stats?.streak||0;$('streak').hidden=!n;if(n)$('streak').innerHTML=ic('flame')+(n===1?'1-day streak':`${Number(n)}-day streak`)}
  if(over){showBadge(G.badge,G.badges);$('endT').textContent=won?`It was ${word}`:`The word was ${word}`;
-  $('endP').textContent=won?`You melted it in ${G.used} of ${G.max} turns.`:'Out of turns this time.';{const daily=G.mode==='daily'||G.mode==='bonus',sum=G.day3?.reduce((x,y)=>x+y,0);
-    $('score').hidden=daily?!G.day3:!(won&&G.points);$('scoreN').textContent=(daily?sum:G.points)||0;}duelDraw();
+  $('endP').hidden=won;$('endP').textContent=won?'':'Out of turns this time.';{const daily=G.mode==='daily'||G.mode==='bonus',sum=G.day3?.reduce((x,y)=>x+y,0);
+    $('score').hidden=daily?!G.day3:!(won&&G.points);$('scoreL').hidden=!daily;$('scoreN').textContent=(daily?sum:G.points)||0;}duelDraw();
   $('hatB').hidden=!G.hat;const bt=(G.mode==='daily'||G.mode==='bonus')&&G.day3?.some(x=>x>0)?G.beat:null;$('beat').hidden=!bt;if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today.';
   $('nextW').hidden=!bonusNext();$('nextW').disabled=busy;$('again').hidden=bonusNext();$('chal').hidden=G.mode!=='daily'||bonusNext();$('again').classList.toggle('main',G.mode!=='daily');
   $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Thaw another word':'Thaw more words'}
@@ -237,7 +240,7 @@ function countdown(){
  const on=!!G?.over&&(G.mode==='daily'||G.mode==='bonus');$('next').hidden=!on;if(!on)return;
  if(countdown.day!==G.day){countdown.day=G.day;countdown.at=Date.now()+toEight()}
  const s=Math.ceil((countdown.at-Date.now())/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);
- $('next').textContent=s<=0?'A new word is ready. Reload to play it.':`Next word in ${h?h+'h ':''}${h||m?m+'m ':''}${h?'':s%60+'s'}`.trim();
+ $('next').textContent=s<=0?'New words are ready. Reload to play them.':`Next words in ${h?h+'h ':''}${h||m?m+'m ':''}${h?'':s%60+'s'}`.trim();
 }
 setInterval(()=>{if(typeof G!=='undefined'&&G)countdown()},1000);
 function take(d){if(d.round){G=d.round;ME=d.me;pay=d.payments;mode=G.mode}return d.note}
@@ -328,7 +331,7 @@ async function board(){
  $('nf').hidden=!ME?.email;$('joinB').hidden=!!ME?.email;$('bmsg').textContent='Loading scores…';$('board').replaceChildren();
  let rows,crown=[];try{const d=await B.call({action:'board',tab});rows=d.rows;crown=d.crown||[];if(!rows)throw 0;badgeList(d.badges)}catch{$('bmsg').textContent=NOTES.offline;return}
  if(want!==tab)return;
- $('board').replaceChildren(...rows.map(r=>{const li=document.createElement('li');if(r.me)li.className='me';li.dataset.face=who(r.name).i;[['b',r.rank],['span',nm(r.name)+(r.me?' (you)':'')],['em',want==='day'?`${r.points} pts · ${r.solved??(r.won?1:0)}/3 solved`:`${r.points} pts · ${r.solved} solved`]].forEach(([t,x])=>{const e=document.createElement(t);e.textContent=x;li.append(e)});return li}));adorn();
+ $('board').replaceChildren(...rows.map(r=>{const li=document.createElement('li');if(r.me)li.className='me';li.dataset.face=who(r.name).i;[['b',r.rank],['span',nm(r.name)+(r.me?' (you)':'')],['em',`${r.points} pts`]].forEach(([t,x])=>{const e=document.createElement(t);e.textContent=x;li.append(e)});return li}));adorn();
  [...$('board').children].forEach((li,i)=>{if(crown.includes(rows[i].name)){const s=li.querySelector('span');s.insertAdjacentHTML('beforeend',' '+ic('crown','crown'));s.title='Last week’s top scorer'}});
  $('bmsg').textContent=rows.length?want==='day'?'Today’s total from all three words. Solve them fast, in fewer turns and without hints to score more.':want==='week'?'Points from this week’s daily words. A new week starts Monday.':'Total points from every daily word solved.':want==='day'?'No scores yet today. Finish the daily word to take first place.':want==='week'?'No scores yet this week. Solve today’s word to take first place.':'Nobody has solved a daily word yet.';
  if(rows.some(r=>crown.includes(r.name)))$('bmsg').textContent+=' The crown marks last week’s top scorer.';
