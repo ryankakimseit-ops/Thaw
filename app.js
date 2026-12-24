@@ -95,22 +95,6 @@ const share=(k,s)=>s&&s.total?`${s[k]&&s[k]/s.total<.01?'Under 1':Math.round((s[
 function showBadge(k,s){const e=$('badge');e.hidden=!k;if(!k)return;e.className=k;$('badgeT').innerHTML=ic(BADGES[k][3])+BADGES[k][0];
  $('badgeP').textContent=BADGES[k][1]+(s?.total?`. ${share(k,s)} of players got this today.`:'.')}
 function badgeList(s){$('bl').innerHTML=Object.entries(BADGES).map(([k,b])=>`<div><i class="bi ${k}">${ic(b[3])}</i><span><b>${b[0]}</b><small>${b[1]}</small></span><em>${share(k,s)||'–'}</em></div>`).join('')}
-function fx(k){
- if(k==='D'){confetti();return}
- if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- const r=(a,b)=>a+Math.random()*(b-a),d=document.createElement('div');d.className='fx '+k;d.setAttribute('aria-hidden','true');let h='';
- if(k==='P'){
-  for(let i=0;i<3;i++)h+=`<i class="ring" style="--d:${i*.35}s"></i>`;
-  for(let i=0;i<18;i++)h+=`<svg class="ic sp" style="left:${r(4,90)}%;top:${r(6,82)}%;--d:${r(0,1.3)}s;color:${['#e4ccff','#fff','#c9a0ff'][i%3]}"><use href="#i-bolt"/></svg>`;
- }else if(k==='S'){
-  h+=`<svg class="tg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="#fff" stroke="#b81219" stroke-width="8"/><circle cx="100" cy="100" r="64" fill="#b81219"/><circle cx="100" cy="100" r="38" fill="#fff"/><circle cx="100" cy="100" r="16" fill="#b81219"/><path d="M100 0v40M100 160v40M0 100h40M160 100h40" stroke="#0d2a3a" stroke-width="6" stroke-linecap="round"/></svg>`;
-  for(let i=0;i<3;i++)h+=`<i class="ring" style="--c:#ff5a5f;--d:${.55+i*.25}s"></i>`;
- }else{
-  for(let i=0;i<22;i++){const s=r(30,84);h+=`<svg class="ic fl" style="left:${r(0,95)}%;width:${s}px;height:${s}px;color:${['#ff8a1f','#ffc233','#ff4d1a'][i%3]};--h:-${r(60,115)}vh;--r:${r(-25,25)}deg;animation-delay:${r(0,1)}s"><use href="#i-flame"/></svg>`}
-  for(let i=0;i<30;i++){const s=r(3,8);h+=`<i class="em" style="left:${r(0,100)}%;width:${s}px;height:${s}px;--h:-${r(40,100)}vh;animation-delay:${r(0,1.2)}s"></i>`}
- }
- d.innerHTML=h;document.body.append(d);setTimeout(()=>d.remove(),4200);
-}
 // Hat Trick Heat: Dead Shot on all three words. Three cubes in top hats go up in flames. Tap to close.
 function hatTrick(){
  document.querySelector('.hat3')?.remove();
@@ -258,7 +242,7 @@ async function ask(text){
  SFX.send();const before=G.used,pb=G.badge,n=await send(turn({action:'ask',text,left:Math.max(0,Math.round((dl-Date.now())/1000))}),true);note(NOTES[n]);
  if(G.used!==before){$('q').value='';SFX.answer(G.log[G.log.length-1]);if(G.over==='lost')setTimeout(SFX.lose,450)}
  if(G.hat&&G.used!==before)setTimeout(hatTrick,900);
- else if(G.badge&&G.badge!==pb&&G.used!==before)fx(G.badge);
+ else if(G.badge==='D'&&pb!=='D'&&G.used!==before)confetti(); // only a first-turn solve gets a screen effect
  if(G.used!==before){lightScale(G.log[G.log.length-1].t);
   if(G.over==='won'&&G.mode==='daily'&&MILESTONES.includes(ME?.stats?.streak)){const days=ME.stats.streak;setTimeout(()=>milestone(days),1200)}}
  if(!G.over)$('q').focus();
