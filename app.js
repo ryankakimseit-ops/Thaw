@@ -224,7 +224,7 @@ function draw(){
  $('tips').hidden=!!G.log.length||over;timerSync();
  $('log').replaceChildren(...G.log.map(r=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b');li.className='row';s.textContent=r.q;
   const k=r.t==='hint'?['Hint','#0d2a3a','#fff','','bulb']:r.t==='win'?['Got it','#0d2a3a','#fff','','star']:r.t==='time'?['Out of time','#0d2a3a','#fff','','drop']:T[r.t];b.innerHTML=ic(k[4])+k[0];b.style.cssText=`--c:${k[1]};--k:${k[2]}`;li.append(s,b);return li}).reverse());
- $('scale').hidden=over;$('end').hidden=!over;duelBar();countdown();shrinkScene(over);remindDraw();
+ $('scale').hidden=over;$('end').hidden=!over;if(!over)$('nextW').hidden=true;duelBar();countdown();shrinkScene(over);remindDraw();
   $('count').hidden=!G.n;if(G.n)$('count').textContent=G.day3?`All ${G.of} words done`:`Word ${G.n}/${G.of}`;
  {const n=ME?.stats?.streak||0;$('streak').hidden=!n;if(n)$('streak').innerHTML=ic('flame')+(n===1?'1-day streak':`${Number(n)}-day streak`)}
  if(over){showBadge(G.badge,G.badges);$('endT').textContent=won?`It was ${word}`:`The word was ${word}`;
