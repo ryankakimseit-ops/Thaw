@@ -205,7 +205,7 @@ function draw(){
  $('pips').innerHTML=Array.from({length:G.max},(_,i)=>`<i class="${i<G.max-G.left?'u':''}"></i>`).join('');$('pips').hidden=over;
  $('go').disabled=busy;$('clueB').disabled=busy||!!G.clue||G.left<3;$('hint').disabled=busy||G.left<3||G.letters.filter(x=>!x).length<=2;
  $('f').hidden=$('under').hidden=$('clue').hidden=over;
- $('swap').hidden=G.mode==='daily'&&(over||ME?.bonusLeft>0);$('swap').disabled=busy;$('swap').textContent=G.mode==='daily'?ME?.unlimited?'Thaw another word':'Thaw more words':'Back to today’s word';
+ $('swap').hidden=G.mode==='bonus'||G.mode==='daily'&&(over||ME?.bonusLeft>0);$('swap').disabled=busy;$('swap').textContent=G.mode==='daily'?ME?.unlimited?'Thaw another word':'Thaw more words':'Back to today’s words';
  $('tips').hidden=!!G.log.length||over;timerSync();
  $('log').replaceChildren(...G.log.map(r=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b');li.className='row';s.textContent=r.q;
   const k=r.t==='hint'?['Hint','#0d2a3a','#fff','','bulb']:r.t==='win'?['Got it','#0d2a3a','#fff','','star']:r.t==='time'?['Out of time','#0d2a3a','#fff','','drop']:T[r.t];b.innerHTML=ic(k[4])+k[0];b.style.cssText=`--c:${k[1]};--k:${k[2]}`;li.append(s,b);return li}).reverse());
@@ -216,13 +216,13 @@ function draw(){
   $('endP').hidden=won;$('endP').textContent=won?'':'Out of turns this time.';{const daily=G.mode==='daily'||G.mode==='bonus',sum=G.day3?.reduce((x,y)=>x+y,0);
     $('score').hidden=daily?!G.day3:!(won&&G.points);$('scoreL').hidden=!daily;$('scoreN').textContent=(daily?sum:G.points)||0;}duelDraw();
   $('hatB').hidden=!G.hat;const bt=(G.mode==='daily'||G.mode==='bonus')&&G.day3?.some(x=>x>0)?G.beat:null;$('beat').hidden=!bt;if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today.';
-  $('nextW').hidden=!bonusNext();$('nextW').disabled=busy;$('again').hidden=bonusNext();$('chal').hidden=G.mode!=='daily'||bonusNext();$('again').classList.toggle('main',G.mode!=='daily');
+  $('nextW').hidden=!bonusNext();$('nextW').disabled=busy;if(bonusNext())$('nextW').innerHTML=`<span><b>Play word ${G.of-ME.bonusLeft+1} of ${G.of}</b><small>Go deeper into the ice</small></span>`;$('again').hidden=bonusNext();$('chal').hidden=G.mode!=='daily'||bonusNext();$('again').classList.toggle('main',G.mode!=='daily');
   $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Thaw another word':'Thaw more words'}
 }
 // Time left until the next daily word, 8 am in New York.
 const toEight=()=>{const p={};for(const x of new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date()))p[x.type]=+x.value;return((8*3600-p.hour*3600-p.minute*60-p.second+86399)%86400+1)*1000};
 function countdown(){
- const on=!!G?.over&&(G.mode==='daily'||G.mode==='bonus');$('next').hidden=!on;if(!on)return;
+ const on=!!G?.over&&(G.mode==='daily'||G.mode==='bonus')&&!bonusNext();$('next').hidden=!on;if(!on)return;
  if(countdown.day!==G.day){countdown.day=G.day;countdown.at=Date.now()+toEight()}
  const s=Math.ceil((countdown.at-Date.now())/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);
  $('next').textContent=s<=0?'New words are ready. Reload to play them.':`Next words in ${h?h+'h ':''}${h||m?m+'m ':''}${h?'':s%60+'s'}`.trim();
@@ -424,7 +424,7 @@ const canPush=!!(navigator.serviceWorker&&window.PushManager&&window.Notificatio
 // iPhones only allow notifications once Thaw is on the home screen.
 const iosTab=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
 let remindSub=null,remindBusy=false;
-function remindDraw(){$('remind').hidden=!(canPush||iosTab)||G?.mode!=='daily';$('remind').textContent=remindSub?'Turn off reminders':'Remind me tomorrow';$('remind').disabled=remindBusy;
+function remindDraw(){$('remind').hidden=!(canPush||iosTab)||G?.mode!=='daily'||!remindSub&&bonusNext();$('remind').textContent=remindSub?'Turn off reminders':'Remind me tomorrow';$('remind').disabled=remindBusy;
  // Once reminders are on, the switch drops out of the way to the very bottom of the page.
  const home=remindSub?$('social'):$('again').parentNode; // off: back above More words, with its message under the row
  if($('remind').parentNode!==home){if(remindSub)home.append($('remind'));else home.insertBefore($('remind'),$('again'));(remindSub?home:$('end')).append($('rmsg'))}}
