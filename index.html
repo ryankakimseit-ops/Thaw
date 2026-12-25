@@ -251,8 +251,13 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 @media(max-width:480px){#flist .fn{flex-basis:100%}}
 @media(max-width:360px){#under #clueB,#under #hint{flex:1 0 100%;font-size:14px}#duelB,#friendsB{font-size:13.5px;padding:0 6px;gap:5px;white-space:nowrap}#q{font-size:16px;padding:0 11px}}
 #gbtn{width:100%;margin-bottom:12px}#gbtn[hidden]{display:none}#forgot{margin-top:10px}#forgot[hidden],#ef[hidden],#np[hidden]{display:none}#np input{width:100%;margin-bottom:10px}
-#hatB{display:block;width:100%;margin:0 0 14px;padding:14px 12px;border:3px solid #ffd84d;border-radius:16px;background:linear-gradient(160deg,#ff8a1f,#b81219);color:#fff;font:inherit;cursor:pointer;box-shadow:0 0 24px 4px #ff7a1a88}
-#hatB[hidden]{display:none}#hatB b{display:block;font:600 30px/1.1 "Fredoka",Nunito,sans-serif}#hatB span{font-weight:700;font-size:14px}
+#hatB{display:block;position:relative;isolation:isolate;overflow:hidden;width:100%;margin:0 0 14px;padding:12px 12px 36px;border:0;border-radius:12px;background:#8f0f16;color:#fff;font:inherit;cursor:pointer}
+#hatB[hidden]{display:none}#hatB b{display:block;font:600 24px/1.15 "Fredoka",Nunito,sans-serif}#hatB span{font-weight:700;font-size:14px}#hatB b,#hatB span{text-shadow:0 1px 4px #3a0004}
+#hatB::before,#hatB::after{content:"";position:absolute;z-index:-1;left:-60px;right:-60px;bottom:-4px;transform-origin:bottom;pointer-events:none}
+#hatB::before{height:44px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40'%3E%3Cpath d='M0 40V26C4 24 7 19 7 10C11 17 14 20 17 23C19 14 24 10 25 0C29 11 34 14 35 25C39 21 41 17 41 12C47 18 49 24 52 27C55 23 56 20 56 17C58 21 60 23 60 26V40Z' fill='%23f4511e'/%3E%3C/svg%3E") left bottom/60px 44px repeat-x}
+#hatB::after{height:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 30'%3E%3Cpath d='M0 30V21C3 19 5 16 5 10C8 14 10 17 13 19C16 14 19 9 18 2C23 8 26 13 26 20C30 18 31 15 32 11C35 16 38 19 41 20C43 18 43 16 43 14C45 17 46 19 46 21V30Z' fill='%23ffb21f'/%3E%3C/svg%3E") left bottom/46px 28px repeat-x}
+@media(prefers-reduced-motion:no-preference){#hatB::before{animation:drift60 1.9s linear infinite,flick .53s ease-in-out infinite alternate}#hatB::after{animation:drift46 1.3s linear infinite reverse,flick .37s ease-in-out infinite alternate-reverse}}
+@keyframes drift60{to{translate:60px 0}}@keyframes drift46{to{translate:46px 0}}@keyframes flick{from{scale:1 .78}to{scale:1 1.15}}
 .hat3{position:fixed;inset:0;z-index:8;width:100%;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;background:radial-gradient(circle at 50% 100%,#ff7a1a,#8a1410 45%,#1d0708 90%);color:#fff;font:inherit;cursor:pointer;text-align:center;padding:20px}
 .hat3 .cubes{display:flex;gap:10px;justify-content:center;position:relative}.hat3 .cb{width:min(27vw,130px)}
 .hat3 b{display:block;position:relative;font:700 clamp(46px,14vw,104px)/.98 "Fredoka",Nunito,sans-serif;color:#ffd84d;text-shadow:0 5px 0 #7a1a00,0 0 30px #ffb52e}.hat3 b span{display:block;white-space:nowrap}
