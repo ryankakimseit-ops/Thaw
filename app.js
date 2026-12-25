@@ -1,5 +1,6 @@
 // Thaw's page. The server holds the word and the rules; this file only draws what the server sends.
-{
+// Wrapped in a function, not a bare block: Safari 17 lost the variables inside a block and never finished loading.
+(()=>{
 {const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){sm.call(this);this.scrollTop=0}} // dialogs open at the top, not scrolled down to the last button
 const $=i=>document.getElementById(i);
 const T=[['Freezing','#123c8c','#fff','🧊','snow'],['Cold','#2469b0','#fff','🔵','drop'],['Lukewarm','#9ad7e0','#0d2a3a','🟢','wave'],['Warm','#ffc94d','#3a1d00','🟡','sun'],['Hot','#f58438','#2a0d00','🟠','flame'],['Boiling','#b81219','#fff','🔴','pot']];
@@ -678,4 +679,4 @@ function openCard(d){
 const sndShow=()=>{$('sndB').setAttribute('aria-pressed',SFX.on);$('sndT').textContent=SFX.on?'Sound':'Muted';$('sndI').setAttribute('href',SFX.on?'#i-vol':'#i-mute')};
 $('sndB').onclick=()=>{SFX.toggle();sndShow()};sndShow();
 
-}
+})();
