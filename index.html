@@ -250,7 +250,7 @@ html[data-mode=dark] #fIn{background:#10243a;color:#e8f4fa}
 #fAddF,#duelJoinF{flex-wrap:wrap;gap:0}#fAddF label,#duelJoinF label,#fAddF .row2,#duelJoinF .row2{flex:1 0 100%}
 @media(max-width:480px){#flist .fn{flex-basis:100%}}
 @media(max-width:360px){#under #clueB,#under #hint{flex:1 0 100%;font-size:14px}#duelB,#friendsB{font-size:13.5px;padding:0 6px;gap:5px;white-space:nowrap}#q{font-size:16px;padding:0 11px}}
-#gbtn{width:100%;margin-bottom:12px}#gbtn[hidden]{display:none}#forgot{margin-top:10px}#forgot[hidden],#ef[hidden],#np[hidden]{display:none}#np input{width:100%;margin-bottom:10px}
+#gbtn{width:100%;margin-bottom:12px}#gbtn[hidden]{display:none}#inapp{margin-bottom:14px;padding:12px 14px;border:2px solid #5b7fa8;border-radius:12px}#inapp[hidden]{display:none}#inapp p{margin:0 0 10px}#inapp button{width:100%}#forgot{margin-top:10px}#forgot[hidden],#ef[hidden],#np[hidden]{display:none}#np input{width:100%;margin-bottom:10px}
 #hatB{display:block;position:relative;isolation:isolate;overflow:hidden;width:100%;margin:0 0 14px;padding:12px 12px 36px;border:0;border-radius:12px;background:#8f0f16;color:#fff;font:inherit;cursor:pointer}
 #hatB[hidden]{display:none}#hatB b{display:block;font:600 24px/1.15 "Fredoka",Nunito,sans-serif}#hatB span{font-weight:700;font-size:14px}#hatB b,#hatB span{text-shadow:0 1px 4px #3a0004}
 #hatB::before,#hatB::after{content:"";position:absolute;z-index:-1;left:-60px;right:-60px;bottom:-4px;transform-origin:bottom;pointer-events:none}
@@ -435,6 +435,7 @@ body.playing header nav button:not(#sndB),body.playing #streak,body.playing #foo
 <dialog id="account"><h2 id="accH">Sign in</h2><p id="accP"></p>
 <p id="accN">Make an account to save your streak, show up on the leaderboard and be eligible for future tournaments.</p>
 <button id="gbtn" type="button" hidden>Continue with Google</button>
+<div id="inapp" hidden><p id="inappT"></p><button id="copyL" type="button">Copy Thaw’s link</button></div>
 <form id="ef"><input id="email" type="email" required autocomplete="email" aria-label="Email address" placeholder="Your email"><input id="password" type="password" required autocomplete="current-password" aria-label="Password" placeholder="Password"><button class="main" id="send">Sign in</button><button id="create">Create account</button></form>
 <button id="forgot" type="button" hidden>Forgot password?</button>
 <form id="np" hidden><input id="npw" type="password" required autocomplete="new-password" aria-label="New password" placeholder="New password"><button class="main" id="nps">Save password</button></form>

@@ -304,7 +304,7 @@ function account(invite){
  $('send').classList.toggle('main',!invite);$('create').classList.toggle('main',invite);$('accX').textContent=invite?'Play without an account':'Close';
  const e=ME?.email;$('accH').textContent=e?'Your account':'Sign in';
  $('accP').textContent=e?`Signed in as ${e}. ${ME.unlimited?'You have extra words.':'You get three free words a day.'}`:'You can play without an account.';
- $('accN').hidden=!!e;$('ef').hidden=!!e;$('np').hidden=true;$('forgot').hidden=!!e||!B.resetOn;$('gbtn').hidden=true;if(!e)B.googleOn?.().then(on=>$('gbtn').hidden=!on);$('out').hidden=!e;$('prof').hidden=!e;$('manage').hidden=!e||!ME.subscribed;$('emsg').textContent='';$('password').value='';
+ $('accN').hidden=!!e;$('ef').hidden=!!e;$('np').hidden=true;$('forgot').hidden=!!e||!B.resetOn;$('gbtn').hidden=true;$('inapp').hidden=true;if(!e)B.googleOn?.().then(on=>{$('gbtn').hidden=!on||!!inApp;$('inapp').hidden=!on||!inApp;if(inApp)$('inappT').textContent=`Google sign-in doesn’t work inside ${inApp}. Open Thaw in Safari or Chrome to use it, or use your email below.`});$('out').hidden=!e;$('prof').hidden=!e;$('manage').hidden=!e||!ME.subscribed;$('emsg').textContent='';$('password').value='';
  if(invite){$('accH').textContent='Join Thaw, it’s free';$('accP').textContent='It only takes a minute.'}
  $('account').showModal();
  if(invite){$('accH').tabIndex=-1;$('accH').focus()} // so a phone keyboard does not cover the choices
@@ -364,7 +364,10 @@ $('forgot').onclick=async()=>{const email=$('email').value.trim();
  catch(x){console.error(x);$('emsg').textContent=x?.status===429?'Too many tries. Wait a few minutes and try again.':'That didn’t send. Try again.'}
  $('forgot').disabled=false};
 // Back from the reset email: ask for the new password.
-function choosePassword(title){$('accX').textContent='Close';$('accH').textContent=typeof title==='string'?title:'Choose a new password';$('accP').textContent='';['ef','gbtn','forgot'].forEach(i=>$(i).hidden=true);$('np').hidden=false;$('emsg').textContent='';$('npw').value='';if(!$('account').open)$('account').showModal()}
+// Google refuses to sign anyone in from the browser built into another app, so say so there instead.
+const inApp=[[/musical_ly|BytedanceWebview|TikTok|trill_/i,'TikTok'],[/Instagram/,'Instagram'],[/Snapchat/,'Snapchat'],[/FBAN|FBAV|FB_IAB/,'Facebook'],[/; wv\)/,'this app']].find(([re])=>re.test(navigator.userAgent))?.[1];
+$('copyL').onclick=async()=>{const url=location.origin+location.pathname;try{await navigator.clipboard.writeText(url);$('copyL').textContent='Link copied. Paste it in your browser.'}catch{$('copyL').textContent=url}};
+function choosePassword(title){$('accX').textContent='Close';$('accH').textContent=typeof title==='string'?title:'Choose a new password';$('accP').textContent='';['ef','gbtn','inapp','forgot'].forEach(i=>$(i).hidden=true);$('np').hidden=false;$('emsg').textContent='';$('npw').value='';if(!$('account').open)$('account').showModal()}
 $('np').onsubmit=async e=>{e.preventDefault();const pw=$('npw').value;
  if(pw.length<8){$('emsg').textContent='Use at least 8 characters for the password.';return}
  $('nps').disabled=true;$('emsg').textContent='Saving…';
