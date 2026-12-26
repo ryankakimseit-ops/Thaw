@@ -8,6 +8,9 @@ const NOTES={invalid:'Try a yes/no question about what it is, or guess a word. N
  tries:'That’s a lot of tries that didn’t count. You can still guess the word.',cap:'Thaw has hit its question limit for today. You can still guess the word.',newday:'It’s past 8 am Eastern, so here is the new word.',bonus_first:'Finish today’s first word, then the other two open.',bonus_done:'That’s all three of today’s words. More tomorrow!',fairuse:'That’s your 5 extra words for today. More tomorrow!',safety:'You’ve hit today’s fair-use limit. More tomorrow!',duel_safety:'You’ve hit today’s fair-use limit for duels. More tomorrow!',switch:'You already have a plan. Change it with Manage subscription on your profile.',
  signin:'Please sign in with your email first.',closed:'Payments aren’t open yet, so you can’t be charged.',already:'You already have that plan.',gone:'That round isn’t available any more, so here is today’s word.',noduel:'That duel isn’t available. Check the code, or ask your friend for a new one. Duels last a week.',duelfull:'That duel already has two players. Ask your friend to start a new one.',duel_signin:'Sign in with your email to start a duel. Your friend can join without an account.',duel_locked:'You’ve used today’s free duel. Come back tomorrow, or get a plan for more.',duel_fairuse:'You’ve started 3 duels today. Come back tomorrow, or join a friend’s duel.',friend_signin:'Sign in with your email to use friends.',nofriendcode:'That friend code doesn’t match anyone. Check it and try again.',friend_self:'That’s your own code. Send it to a friend instead.',friend_pending:'You already sent this request. They need to accept it.',friend_already:'You’re already friends.',friend_sent:'Request sent. You’ll be friends as soon as they accept.',friend_accepted:'You’re friends now!',friend_full:'Your friends list is full.',nofriend:'You can only duel friends who have accepted.',duelprivate:'That duel was made for someone else.',offline:'Can’t reach Thaw right now. Check your connection and try again.'};
 
+// A random number kept in this browser. It lets the server see that two accounts played on the same device.
+const device=()=>{try{let d=localStorage.getItem('thaw.device');if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('thaw.device',d)}return d}catch(e){}};
+
 // Talks to the server. Tests replace it by setting window.THAW_BACKEND first.
 function realBackend(){
  const C=window.THAW_CONFIG,sb=supabase.createClient(C.url,C.key,{global:{fetch:(u,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}}}),here=location.origin+location.pathname;
@@ -19,7 +22,7 @@ function realBackend(){
    // A request can stall on a bad connection. Give up after a while; the ones that are safe to repeat get one more go.
    const safe=['ask','state','board','friends_list','duel_state','duel_status'].includes(body.action);
    const post=async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),safe?9000:25000);
-    try{const r=await fetch(C.url+'/functions/v1/thaw',{method:'POST',signal:c.signal,headers:{apikey:C.key,'Content-Type':'application/json',...(s?{Authorization:'Bearer '+s.access_token}:{})},body:JSON.stringify(body)});return{status:r.status,data:await r.json()}}finally{clearTimeout(t)}};
+    try{const r=await fetch(C.url+'/functions/v1/thaw',{method:'POST',signal:c.signal,headers:{apikey:C.key,'Content-Type':'application/json',...(s?{Authorization:'Bearer '+s.access_token}:{})},body:JSON.stringify({...body,device:device()})});return{status:r.status,data:await r.json()}}finally{clearTimeout(t)}};
    let r,again=false;try{r=await post()}catch(e){if(!safe)throw e;again=true;r=await post()};
    if(r.status===401&&s&&!needUser){await sb.auth.signOut({scope:'local'});return this.call(body)}
    if(again&&r.data.note==='repeat')r.data.note=null; // the first try did get through
@@ -201,7 +204,9 @@ function draw(){
  const{c,n,won}=scene(),over=!!G.over,word=G.letters.join('');
  $('say').textContent=won?'Melted!':over?'Frozen solid':c==null?'Still frozen':T[c][0]+(c===5?'!':'');
  $('day').textContent=G.mode==='duel'?'Duel':G.mode==='extra'?'Extra':'No. '+(G.day+1);
- $('clue').textContent=G.clue?`Clue: ${G.clue} · ${n} letters`:G.broad?`Category: ${G.broad} · ${n} letters`:`${n} letters`;
+ // The count stays in one piece: if the label has to wrap, "· 6 letters" moves down together.
+ const count=`${n}\u00a0letters`;
+ $('clue').textContent=G.clue?`Clue: ${G.clue} ·\u00a0${count}`:G.broad?`Category: ${G.broad} ·\u00a0${count}`:count;
  $('left').textContent=G.left+(G.left===1?' turn left':' turns left');
  $('pips').innerHTML=Array.from({length:G.max},(_,i)=>`<i class="${i<G.max-G.left?'u':''}"></i>`).join('');$('pips').hidden=over;
  $('go').disabled=busy;$('clueB').disabled=busy||!!G.clue||G.left<3;$('hint').disabled=busy||G.left<3||G.letters.filter(x=>!x).length<=2;
@@ -216,7 +221,7 @@ function draw(){
  if(over){showBadge(G.badge,G.badges);$('endT').textContent=won?`It was ${word}`:`The word was ${word}`;
   $('endP').hidden=won;$('endP').textContent=won?'':'Out of turns this time.';{const daily=G.mode==='daily'||G.mode==='bonus',sum=G.day3?.reduce((x,y)=>x+y,0);
     $('score').hidden=daily?!G.day3:!(won&&G.points);$('scoreL').hidden=!daily;$('scoreN').textContent=(daily?sum:G.points)||0;}duelDraw();
-  $('hatB').hidden=!G.hat;$('hatB').querySelector('span').textContent=`3 for 3 Dead Shots.${G.hatPts?` +${G.hatPts} points.`:''} Tap to replay.`;const bt=(G.mode==='daily'||G.mode==='bonus')&&G.day3?.some(x=>x>0)?G.beat:null;$('beat').hidden=!bt;if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today.';
+  $('hatB').hidden=!G.hat;$('hatB').querySelector('span').textContent=`3 for 3 Dead Shots.${G.hatPts?` +${G.hatPts} points.`:G.hatSkip?' No bonus: another account on this device had already finished these words.':''} Tap to replay.`;const bt=(G.mode==='daily'||G.mode==='bonus')&&G.day3?.some(x=>x>0)?G.beat:null;$('beat').hidden=!bt;if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today.';
   $('nextW').hidden=!bonusNext();$('nextW').disabled=busy;if(bonusNext())$('nextW').innerHTML=`<span><b>Play word ${G.of-ME.bonusLeft+1} of ${G.of}</b><small>Go deeper into the ice</small></span>`;$('again').hidden=bonusNext();$('chal').hidden=G.mode!=='daily'||bonusNext();$('again').classList.toggle('main',G.mode!=='daily');
   $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Thaw another word':'Thaw more words'}
 }
