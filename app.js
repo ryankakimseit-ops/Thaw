@@ -229,7 +229,13 @@ function countdown(){
  $('next').textContent=s<=0?'New words are ready. Reload to play them.':`Next words in ${h?h+'h ':''}${h||m?m+'m ':''}${h?'':s%60+'s'}`.trim();
 }
 setInterval(()=>{if(typeof G!=='undefined'&&G)countdown()},1000);
-function take(d){if(d.round){G=d.round;ME=d.me;pay=d.payments;mode=G.mode}return d.note}
+// Names yesterday's Hat Tricks on the opening screen, if it is still up and has no shout-out already.
+function shout(names){
+ const i=document.getElementById('intro');if(!i||i.querySelector('.so'))return;
+ const shown=names.slice(0,3),more=names.length-shown.length,who=more?`${shown.join(', ')} and ${more} more`:shown.length>1?`${shown.slice(0,-1).join(', ')} and ${shown.at(-1)}`:shown[0];
+ const s=document.createElement('strong'),b=document.createElement('b');s.className='so';b.textContent=`🎩 Shout-out to ${who}!`;s.append(b,'Hat Trick yesterday, about a 1% chance');i.querySelector('.lg')?.after(s);
+}
+function take(d){if(d.shout?.length)shout(d.shout);if(d.round){G=d.round;ME=d.me;pay=d.payments;mode=G.mode}return d.note}
 // Sends one action and redraws. Returns the server's note, if any.
 const lock=q=>{if(!q){draw();return}['go','clueB','hint','swap'].forEach(i=>{const e=$(i);if(e)e.disabled=true});$('go').classList.add('wait');$('pips').children[G.used]?.classList.add('next');const l=$('log');if(!l)return;const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b');li.className='row pend';s.textContent=q;b.textContent='thinking…';li.append(s,b);l.prepend(li);const t=$('tips');if(t)t.hidden=true;const i=$('ideas');if(i)i.hidden=true};
 async function send(body,needUser){
