@@ -221,6 +221,10 @@ function draw(){
  if(over){showBadge(G.badge,G.badges);$('endT').textContent=won?`It was ${word}`:`The word was ${word}`;
   $('endP').hidden=won;$('endP').textContent=won?'':'Out of turns this time.';{const daily=G.mode==='daily'||G.mode==='bonus',sum=G.day3?.reduce((x,y)=>x+y,0);
     $('score').hidden=daily?!G.day3:!(won&&G.points);$('scoreL').hidden=!daily;$('scoreN').textContent=(daily?sum:G.points)||0;}duelDraw();
+  // All three done: the card recaps every word, not only the one on screen.
+  const all=(G.mode==='daily'||G.mode==='bonus')&&G.day3&&G.words;$('recap').hidden=!all;
+  if(all){$('endT').textContent='Today’s words';$('endP').hidden=true;
+   $('recap').replaceChildren(...G.words.map(w=>{const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span'),i=document.createElement('i');b.textContent=w.word;s.textContent=w.won?`Solved on turn ${w.used}`:'Missed';i.textContent=`${w.points} pts`;li.append(b,i,s);return li}))}
   $('hatB').hidden=!G.hat;$('hatB').querySelector('span').textContent=`3 for 3 Dead Shots.${G.hatPts?` +${G.hatPts} points.`:G.hatSkip?' No bonus: another account on this device had already finished these words.':''} Tap to replay.`;const bt=(G.mode==='daily'||G.mode==='bonus')&&G.day3?.some(x=>x>0)?G.beat:null;$('beat').hidden=!bt;if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today.';
   $('nextW').hidden=!bonusNext();$('nextW').disabled=busy;if(bonusNext())$('nextW').innerHTML=`<span><b>Play word ${G.of-ME.bonusLeft+1} of ${G.of}</b><small>Go deeper into the ice</small></span>`;$('again').hidden=bonusNext();$('chal').hidden=G.mode!=='daily'||bonusNext();$('again').classList.toggle('main',G.mode!=='daily');
   $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Thaw another word':'Thaw more words'}
@@ -439,7 +443,7 @@ const canPush=!!(navigator.serviceWorker&&window.PushManager&&window.Notificatio
 // iPhones only allow notifications once Thaw is on the home screen.
 const iosTab=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
 let remindSub=null,remindBusy=false;
-function remindDraw(){$('remind').hidden=!(canPush||iosTab)||G?.mode!=='daily'||!remindSub&&bonusNext();$('remind').textContent=remindSub?'Turn off reminders':'Remind me tomorrow';$('remind').disabled=remindBusy;
+function remindDraw(){$('remind').hidden=!(canPush||iosTab)||G?.mode!=='daily'&&G?.mode!=='bonus'||!remindSub&&bonusNext();$('remind').textContent=remindSub?'Turn off reminders':'Remind me tomorrow';$('remind').disabled=remindBusy;
  // Once reminders are on, the switch drops out of the way to the very bottom of the page.
  const home=remindSub?$('social'):$('again').parentNode; // off: back above More words, with its message under the row
  if($('remind').parentNode!==home){if(remindSub)home.append($('remind'));else home.insertBefore($('remind'),$('again'));(remindSub?home:$('end')).append($('rmsg'))}}
