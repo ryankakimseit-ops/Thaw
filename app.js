@@ -225,6 +225,10 @@ function draw(){
   const all=(G.mode==='daily'||G.mode==='bonus')&&G.day3&&G.words;$('recap').hidden=!all;
   if(all){$('endT').textContent='Today’s words';$('endP').hidden=true;
    $('recap').replaceChildren(...G.words.map(w=>{const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span'),i=document.createElement('i');b.textContent=w.word;s.textContent=w.won?`Solved on turn ${w.used}`:'Missed';i.textContent=`${w.points} pts`;li.append(b,i,s);return li}))}
+  // A guest with all three done has something to lose, so that is when to offer an account.
+  {const keep=all&&!bonusNext()&&!!ME&&!ME.email;$('keepB').hidden=!keep;
+   if(keep){const pts=G.day3.reduce((x,y)=>x+y,0),n=ME.stats?.streak||0,what=[pts?`${pts} points`:'',n?`${Number(n)}-day streak`:''].filter(Boolean).join(' and ');
+    $('keepB').querySelector('span').textContent=`Make a free account to keep ${what?'your '+what:'your results'}.`}}
   $('hatB').hidden=!G.hat;$('hatB').querySelector('span').textContent=`3 for 3 Dead Shots.${G.hatPts?` +${G.hatPts} points.`:G.hatSkip?' No bonus: another account on this device had already finished these words.':''} Tap to replay.`;const bt=(G.mode==='daily'||G.mode==='bonus')&&G.day3?.some(x=>x>0)?G.beat:null;$('beat').hidden=!bt;if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today.';
   $('nextW').hidden=!bonusNext();$('nextW').disabled=busy;if(bonusNext())$('nextW').innerHTML=`<span><b>Play word ${G.of-ME.bonusLeft+1} of ${G.of}</b><small>Go deeper into the ice</small></span>`;$('again').hidden=bonusNext();$('chal').hidden=G.mode!=='daily'&&G.mode!=='bonus'||bonusNext();$('again').classList.toggle('main',G.mode!=='daily'&&G.mode!=='bonus');
   $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Thaw another word':'Thaw more words'}
@@ -353,6 +357,7 @@ $("swap").onclick=()=>G&&G.mode!=='daily'?back():extra();
 $('statB').onclick=scores;
 $('helpB').onclick=()=>$('help').showModal();
 $('accB').onclick=()=>account();
+$('keepB').onclick=()=>{account(true);$('accX').textContent='Not now'};
 $('joinB').onclick=()=>{$('stats').close();account()};
 for(const b of $('more').querySelectorAll('[data-plan]'))b.onclick=()=>{if(ME?.email)go('checkout','moreP',{plan:b.dataset.plan});else{$('more').close();account()}};
 $('manage').onclick=()=>go('portal','mplan');
