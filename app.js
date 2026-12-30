@@ -186,7 +186,7 @@ function timerSync(){
  const key=G.mode+':'+(G.id||G.day),u=G.used;
  if(key!==tKey||u!==tUsed){tKey=key;tUsed=u;let d=0;try{const s=JSON.parse(localStorage.getItem('thaw.dl')||'null');if(s&&s.k===key&&s.u===u){
     // Solo: keep the time that was left. A duel's clock keeps running once started, so reloading buys no thinking time.
-    if(G.mode!=='duel'&&s.r!=null)d=Date.now()+Math.max(1,s.r);else{d=s.d;if(G.mode==='duel'&&s.s)armed=true}}}catch(e){}dl=d||Date.now()+TURN_MS;tSave()}
+    if(G.mode!=='duel'&&s.r!=null)d=Date.now()+Math.max(1,s.r);else{d=s.d;if(G.mode==='duel'&&s.s)armed=true}}}catch(e){}dl=d||Date.now()+TURN_MS;tLast=Date.now();tSave()}
  if(!tTick){tLast=Date.now();tTick=setInterval(tick,250)}
  tShow();gate();
 }
@@ -216,7 +216,9 @@ function draw(){
  $('log').replaceChildren(...G.log.map(r=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b');li.className='row';s.textContent=r.q;
   const k=r.t==='hint'?['Hint','#0d2a3a','#fff','','bulb']:r.t==='win'?['Got it','#0d2a3a','#fff','','star']:r.t==='time'?['Out of time','#0d2a3a','#fff','','drop']:T[r.t];b.innerHTML=ic(k[4])+k[0];b.style.cssText=`--c:${k[1]};--k:${k[2]}`;li.append(s,b);return li}).reverse());
  $('scale').hidden=over;$('end').hidden=!over;if(!over)$('nextW').hidden=true;duelBar();countdown();shrinkScene(over);remindDraw();
-  $('count').hidden=!G.n;if(G.n)$('count').textContent=G.day3?`All ${G.of} words done`:`Word ${G.n}/${G.of}`;
+// All three words on show from the start, so nobody stops after the first.
+$('count').hidden=!G.n;if(G.n){const left=G.of-G.n,head=G.day3?`All ${G.of} words done`:G.over&&left?`${left} more ${left===1?'word':'words'} to go!`:`Word ${G.n} of ${G.of}`;
+ $('count').innerHTML=`<b>${head}</b><span aria-hidden="true">${Array.from({length:G.of},(_,i)=>{const k=i+1,done=G.day3||k<G.n||k===G.n&&G.over,now=!done&&k===G.n||!G.day3&&G.over&&k===G.n+1;return`<i class="${done?'done':now?'now':''}">${done?'✓ ':''}Word ${k}</i>`}).join('')}</span>`}
  {const n=ME?.stats?.streak||0;$('streak').hidden=!n;if(n)$('streak').innerHTML=ic('flame')+(n===1?'1-day streak':`${Number(n)}-day streak`)}
  if(over){showBadge(G.badge,G.badges);$('endT').textContent=won?`It was ${word}`:`The word was ${word}`;
   $('endP').hidden=won;$('endP').textContent=won?'':'Out of turns this time.';{const daily=G.mode==='daily'||G.mode==='bonus',sum=G.day3?.reduce((x,y)=>x+y,0);
@@ -230,7 +232,7 @@ function draw(){
    if(keep){const pts=G.day3.reduce((x,y)=>x+y,0),n=ME.stats?.streak||0,what=[pts?`${pts} points`:'',n?`${Number(n)}-day streak`:''].filter(Boolean).join(' and ');
     $('keepB').querySelector('span').textContent=`Make a free account to keep ${what?'your '+what:'your results'}.`}}
   $('hatB').hidden=!G.hat;$('hatB').querySelector('span').textContent=`3 for 3 Dead Shots.${G.hatPts?` +${G.hatPts} points.`:G.hatSkip?' No bonus: another account on this device had already finished these words.':''} Tap to replay.`;const bt=(G.mode==='daily'||G.mode==='bonus')&&G.day3?.some(x=>x>0)?G.beat:null;$('beat').hidden=!bt;if(bt)$('beat').textContent=bt.others?`You beat ${Math.floor(bt.beaten/bt.others*100)}% of players today.`:'You’re the first to finish today.';
-  $('nextW').hidden=!bonusNext();$('nextW').disabled=busy;if(bonusNext())$('nextW').innerHTML=`<span><b>Play word ${G.of-ME.bonusLeft+1} of ${G.of}</b><small>Go deeper into the ice</small></span>`;$('again').hidden=bonusNext();$('chal').hidden=G.mode!=='daily'&&G.mode!=='bonus'||bonusNext();$('again').classList.toggle('main',G.mode!=='daily'&&G.mode!=='bonus');
+  $('nextW').hidden=!bonusNext();$('nextW').disabled=busy;if(bonusNext())autoDrop(),$('nextW').innerHTML=`<span><b>Play word ${G.of-ME.bonusLeft+1} of ${G.of}</b><small>${dropText()}</small></span>`;$('again').hidden=bonusNext();$('chal').hidden=G.mode!=='daily'&&G.mode!=='bonus'||bonusNext();$('again').classList.toggle('main',G.mode!=='daily'&&G.mode!=='bonus');
   $('again').textContent=G.mode==='duel'?'Duel again':ME?.unlimited?'Thaw another word':'Thaw more words'}
 }
 // Time left until the next daily word, 8 am in New York.
@@ -279,6 +281,17 @@ const MILESTONES=[3,7,30];
 function milestone(days){
  const b=document.createElement('div');b.className='mile';b.setAttribute('role','status');b.innerHTML=ic('flame')+`${Number(days)}-day streak!`;document.body.append(b);setTimeout(()=>b.remove(),3800);
  for(let i=0;i<90;i++){const e=document.createElement('i');e.className='conf';e.setAttribute('aria-hidden','true');e.style.cssText=`left:${Math.random()*100}vw;background:${['#bfeaff','#7fd0ea','#ffffff','#ffc94d'][i%4]};--x:${Math.random()*160-80}px;--r:${Math.random()*1400-700}deg;animation:conf ${1.8+Math.random()*1.8}s ${Math.random()*.7}s ease-in both`;document.body.append(e);setTimeout(()=>e.remove(),4400)}
+}
+// Words 1 and 2 drop into the next one by themselves after a few seconds. Its clock still waits for a tap.
+let dropId=null,dropS=0,dropT=0;
+const dropText=()=>dropId===G.id&&dropS>0?`Starting in ${dropS}… tap to go now`:ME.bonusLeft===1?'Last one for today':ME.bonusLeft+' words left today';
+function autoDrop(){
+ if(dropId===G.id)return;dropId=G.id;dropS=3;clearInterval(dropT);
+ dropT=setInterval(()=>{
+  if(G.id!==dropId||!G.over||!bonusNext()){clearInterval(dropT);return}
+  if(busy||document.hidden||document.getElementById('intro')||document.querySelector('dialog[open],.hat3'))return;
+  const l=$('nextW').querySelector('small');if(--dropS>0){if(l)l.textContent=dropText();return}
+  clearInterval(dropT);armed=false;bonus()},1000);
 }
 // A free bonus word is waiting once the main word (or an earlier bonus) is finished.
 const bonusNext=()=>(G?.mode==='daily'||G?.mode==='bonus')&&ME?.bonusLeft>0;
